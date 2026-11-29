@@ -412,12 +412,14 @@ export const useFunc = (model, { akp } = {}) => {
   }
 
   let allAvailableTypes = [
+    'Aerospike',
     'Cassandra',
     'ClickHouse',
     'DB2',
     'DocumentDB',
     'Druid',
     'Elasticsearch',
+    'Etcd',
     'HanaDB',
     'Hazelcast',
     'Ignite',
@@ -442,6 +444,15 @@ export const useFunc = (model, { akp } = {}) => {
     'Solr',
     'Weaviate',
     'ZooKeeper',
+  ]
+  const defaultEnabledTypes = [
+    'Elasticsearch',
+    'Kafka',
+    'MariaDB',
+    'MongoDB',
+    'MySQL',
+    'Postgres',
+    'Redis',
   ]
   let data = {}
   let isFetching = 'stale'
@@ -471,26 +482,14 @@ export const useFunc = (model, { akp } = {}) => {
 
         data = featureGates || {}
         isFetching = 'success'
-        if (Object.keys(data).length) {
-          enabledTypes = []
-          for (const [key, value] of Object.entries(data)) {
-            if (value === true) enabledTypes.push(key)
-          }
-        } else
-          enabledTypes = [
-            'Elasticsearch',
-            'Kafka',
-            'MariaDB',
-            'MongoDB',
-            'MySQL',
-            'Postgres',
-            'Redis',
-          ]
+        enabledTypes = allAvailableTypes.filter((type) =>
+          data[type] === undefined ? defaultEnabledTypes.includes(type) : data[type] === true,
+        )
       } catch (e) {
         console.log(e)
       }
     } else {
-      enabledTypes = ['Elasticsearch', 'Kafka', 'MariaDB', 'MongoDB', 'MySQL', 'Postgres', 'Redis']
+      enabledTypes = [...defaultEnabledTypes]
     }
     setDiscriminatorValue('/enabledTypes', enabledTypes)
     const enabledFeatures = getValue(discriminator, '/enabledFeatures') || []

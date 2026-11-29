@@ -697,6 +697,25 @@ export const useFunc = (model, { akp } = {}) => {
       console.log(e)
     }
 
+    try {
+      const clusters = await akp.client('akp.cluster.v2.ClusterService')
+      const { types } = await clusters.listAvailableTypes({
+        cluster: { owner, name: cluster },
+        groups: ['kubedb.com'],
+      })
+      const etcdAvailable = types.some(({ resources }) => resources.some((r) => r.kind === 'Etcd'))
+      setDiscriminatorValue('/etcdOperatorMissing', !etcdAvailable)
+      if (!etcdAvailable) {
+        commit('wizard/model$update', {
+          path: '/spec/metaStorage/externallyManaged',
+          value: true,
+          force: true,
+        })
+      }
+    } catch (e) {
+      console.log(e)
+    }
+
     if (!getValue(model, `/spec/admin/databases/Milvus/mode/toggle`)) {
       let defMode = getDefault('databases/Milvus/mode') || ''
       if (defMode === '') {
@@ -1117,8 +1136,8 @@ export const useFunc = (model, { akp } = {}) => {
     return getValue(model, '/spec/metaStorage/externallyManaged')
   }
 
-  function showEtcdOperatorWarning() {
-    return !getValue(model, '/spec/metaStorage/externallyManaged')
+  function isEtcdOperatorMissing() {
+    return !!getValue(discriminator, '/etcdOperatorMissing')
   }
 
   async function getSecrets() {
@@ -1279,7 +1298,7 @@ export const useFunc = (model, { akp } = {}) => {
     getDefault,
     initDeletionPolicy,
     isMetaStorageExternallyManaged,
-    showEtcdOperatorWarning,
+    isEtcdOperatorMissing,
     getSecrets,
     setServiceTemplate,
   }
