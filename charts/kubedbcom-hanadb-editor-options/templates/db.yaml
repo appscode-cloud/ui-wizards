@@ -117,12 +117,6 @@ spec:
             {{- toYaml .res | nindent 12 }}
           securityContext:
             {{- include "container.securityContext" . | nindent 12 }}
-      initContainers:
-        - name: hanadb-init
-          resources:
-            {{- toYaml .init_res | nindent 12 }}
-          securityContext:
-            {{- include "container.securityContext" . | nindent 12 }}
       {{- include "common.placement" . | nindent 6 }}
   deletionPolicy: {{ .Values.spec.deletionPolicy }}
 {{- $init := .Values.spec.init | default dict }}

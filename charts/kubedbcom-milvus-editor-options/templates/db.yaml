@@ -205,12 +205,6 @@ spec:
             {{- toYaml .res | nindent 12 }}
           securityContext:
             {{- include "container.securityContext" . | nindent 12 }}
-      initContainers:
-        - name: milvus-init
-          resources:
-            {{- toYaml .init_res | nindent 12 }}
-          securityContext:
-            {{- include "container.securityContext" . | nindent 12 }}
       {{- include "common.placement" . | nindent 6 }}
 {{- end }}
 {{- if .Values.spec.admin.tls.default }}

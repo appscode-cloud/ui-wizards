@@ -106,15 +106,19 @@ step:
         indexes, and system state using etcd. Set externally managed to true when
         using an external etcd cluster and provide its endpoints.
       type: label-element
-    - label: Externally Managed?
+    - disable:
+        name: isEtcdOperatorMissing
+        watchPaths:
+        - temp/etcdOperatorMissing
+      label: Externally Managed?
       schema: schema/properties/spec/properties/metaStorage/properties/externallyManaged
       type: switch
     - if:
-        name: showEtcdOperatorWarning
+        name: isEtcdOperatorMissing
         type: function
-      label: Meta storage will be provisioned as an internal etcd cluster, so the
-        Etcd operator must be deployed in this cluster. Otherwise enable "Externally
-        Managed" and provide the endpoints of an existing etcd cluster
+      label: The Etcd operator is not deployed in this cluster, so meta storage can't
+        be provisioned as an internal etcd cluster. Provide the endpoints of an existing
+        etcd cluster, or enable the Etcd database type first
       type: warning
     - element:
         label: Endpoint
