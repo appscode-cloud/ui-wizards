@@ -27,6 +27,7 @@ type CAPIFormSpec struct {
 	Zones       []string     `json:"zones"`
 }
 
+
 // +kubebuilder:validation:Enum=capa;capg;capz
 type CAPIProvider string
 
