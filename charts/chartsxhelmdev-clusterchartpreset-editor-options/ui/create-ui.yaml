@@ -195,9 +195,6 @@ step:
               - temp/useCustomProfile
           - customClass: mt-10
             disable: isHubManaged
-            if:
-              name: isCustomProfileOn
-              type: function
             init:
               type: func
               value: setCustomAvlMachine
@@ -225,10 +222,6 @@ step:
               - temp/useCustomProfile
             schema: schema/properties/spec/properties/admin/properties/machineProfiles/properties/default
             type: select
-            watcher:
-              func: onDefaultMachineChange
-              paths:
-              - schema/spec/admin/machineProfiles/default
           if:
             name: isEnableProfiles
             type: function
@@ -2911,16 +2904,16 @@ step:
           label: Default Deletion Policy
           options:
           - description: Keep only database Secrets and backed up data.
-            text: Delete ( Keep only database Secrets and backed up data )
+            text: Delete
             value: Delete
           - description: Keep PVCs, database Secrets and backed up data.
-            text: Halt ( Keep PVCs, database Secrets and backed up data )
+            text: Halt
             value: Halt
           - description: Delete everything including backed up data.
-            text: WipeOut ( Delete everything including backed up data )
+            text: WipeOut
             value: WipeOut
           - description: Prevent deletion of the Druid CRD.
-            text: DoNotTerminate ( Prevent deletion of the Druid CRD )
+            text: DoNotTerminate
             value: DoNotTerminate
           schema: schema/properties/spec/properties/admin/properties/deletionPolicy/properties/default
           type: select
