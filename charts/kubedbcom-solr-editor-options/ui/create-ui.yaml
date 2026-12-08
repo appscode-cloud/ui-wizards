@@ -39,6 +39,11 @@ step:
       label: Replica number
       schema: schema/properties/spec/properties/replicas
       type: input
+      validation:
+        name: validateReplicas|/spec/replicas|1
+        type: custom
+        watchPaths:
+        - schema/properties/spec/properties/replicas
     if:
       name: isEqualToModelPathValue|Combined|/spec/mode
       type: function
@@ -53,6 +58,11 @@ step:
       - label: Replica number
         schema: schema/properties/spec/properties/topology/properties/overseer/properties/replicas
         type: input
+        validation:
+          name: validateReplicas|/spec/topology/overseer/replicas|1
+          type: custom
+          watchPaths:
+          - schema/properties/spec/properties/topology/properties/overseer/properties/replicas
       - label: Storage Size
         schema: schema/properties/spec/properties/topology/properties/overseer/properties/persistence/properties/size
         type: input
@@ -115,6 +125,11 @@ step:
       - label: Replica number
         schema: schema/properties/spec/properties/topology/properties/data/properties/replicas
         type: input
+        validation:
+          name: validateReplicas|/spec/topology/data/replicas|1
+          type: custom
+          watchPaths:
+          - schema/properties/spec/properties/topology/properties/data/properties/replicas
       - label: Storage Size
         schema: schema/properties/spec/properties/topology/properties/data/properties/persistence/properties/size
         type: input
@@ -179,6 +194,11 @@ step:
         label: Replica number
         schema: schema/properties/spec/properties/topology/properties/coordinator/properties/replicas
         type: input
+        validation:
+          name: validateReplicas|/spec/topology/coordinator/replicas|1
+          type: custom
+          watchPaths:
+          - schema/properties/spec/properties/topology/properties/coordinator/properties/replicas
       - label: Storage Size
         schema: schema/properties/spec/properties/topology/properties/coordinator/properties/persistence/properties/size
         type: input

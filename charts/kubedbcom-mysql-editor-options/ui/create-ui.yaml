@@ -32,7 +32,7 @@ step:
         schema: schema/properties/spec/properties/replicas
         type: input
         validation:
-          name: validateGroupReplicas
+          name: validateReplicas|/spec/replicas|3|9
           type: custom
           watchPaths:
           - schema/properties/spec/properties/replicas
@@ -55,9 +55,19 @@ step:
       - label: Replicaset Number
         schema: schema/properties/spec/properties/replicas
         type: input
+        validation:
+          name: validateReplicas|/spec/replicas|1
+          type: custom
+          watchPaths:
+          - schema/properties/spec/properties/replicas
       - label: Router Number
         schema: schema/properties/spec/properties/innoDBCluster/properties/router/properties/replicas
         type: input
+        validation:
+          name: validateReplicas|/spec/innoDBCluster/router/replicas|1
+          type: custom
+          watchPaths:
+          - schema/properties/spec/properties/innoDBCluster/properties/router/properties/replicas
       - label: Mode
         options:
         - text: Single-Primary

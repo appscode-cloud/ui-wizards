@@ -1238,15 +1238,6 @@ export const useFunc = (model, { akp } = {}) => {
     await setPointInTimeRecovery()
   }
 
-  // Mirrors the KubeDB MySQL webhook: group replication accepts [3, 9] members.
-  function validateGroupReplicas() {
-    const replicas = Number(getValue(model, '/spec/replicas'))
-    if (!Number.isInteger(replicas) || replicas < 3 || replicas > 9) {
-      return 'Replicas for group replication must be between 3 and 9'
-    }
-    return ''
-  }
-
   function validateRefDBName() {
     const refDBName = getValue(discriminator, '/refDBName')
     if (!refDBName) return 'This field is required'
@@ -1615,7 +1606,29 @@ export const useFunc = (model, { akp } = {}) => {
     }
   }
 
+  // Replica count must be an integer in [min, max]; max is optional.
+  // Mirrors the KubeDB validating webhook so invalid values are caught in the form.
+  function validateReplicas(path, min, max) {
+    const value = getValue(model, path)
+    const replicas = Number(value)
+    const lo = Number(min)
+    const hi = max === undefined || max === '' ? Infinity : Number(max)
+    if (
+      value === '' ||
+      value == null ||
+      !Number.isInteger(replicas) ||
+      replicas < lo ||
+      replicas > hi
+    ) {
+      return hi === Infinity
+        ? `Replicas must be at least ${lo}`
+        : `Replicas must be between ${lo} and ${hi}`
+    }
+    return ''
+  }
+
   return {
+    validateReplicas,
     showBackupStorage,
     getBackupStorages,
     onArchiverBackupStorageChange,
@@ -1635,7 +1648,6 @@ export const useFunc = (model, { akp } = {}) => {
     onRefNamespaceChange,
     onRefDBNameChange,
     validateRefDBName,
-    validateGroupReplicas,
     showRecovery,
     showAdditionalSettings,
     initBundle,

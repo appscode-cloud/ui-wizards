@@ -31,6 +31,11 @@ step:
       label: Replicaset number
       schema: schema/properties/spec/properties/replicas
       type: input
+      validation:
+        name: validateReplicas|/spec/replicas|1
+        type: custom
+        watchPaths:
+        - schema/properties/spec/properties/replicas
     if:
       name: isEqualToModelPathValue|Combined|/spec/mode
       type: function
@@ -45,6 +50,11 @@ step:
         - label: Replicaset number
           schema: schema/properties/spec/properties/topology/properties/master/properties/replicas
           type: input
+          validation:
+            name: validateReplicas|/spec/topology/master/replicas|1
+            type: custom
+            watchPaths:
+            - schema/properties/spec/properties/topology/properties/master/properties/replicas
         - label: Storage size
           schema: schema/properties/spec/properties/topology/properties/master/properties/persistence/properties/size
           type: input
@@ -105,6 +115,11 @@ step:
         - label: Replicaset number
           schema: schema/properties/spec/properties/topology/properties/data/properties/replicas
           type: input
+          validation:
+            name: validateReplicas|/spec/topology/data/replicas|1
+            type: custom
+            watchPaths:
+            - schema/properties/spec/properties/topology/properties/data/properties/replicas
         - label: Storage size
           schema: schema/properties/spec/properties/topology/properties/data/properties/persistence/properties/size
           type: input
@@ -165,6 +180,11 @@ step:
         - label: Replicaset number
           schema: schema/properties/spec/properties/topology/properties/ingest/properties/replicas
           type: input
+          validation:
+            name: validateReplicas|/spec/topology/ingest/replicas|1
+            type: custom
+            watchPaths:
+            - schema/properties/spec/properties/topology/properties/ingest/properties/replicas
         - label: Storage size
           schema: schema/properties/spec/properties/topology/properties/ingest/properties/persistence/properties/size
           type: input

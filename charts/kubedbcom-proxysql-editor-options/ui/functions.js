@@ -1063,7 +1063,29 @@ export const useFunc = (model, { akp } = {}) => {
     const serviceTemplates = getValue(model, '/spec/admin/serviceTemplates') || []
     if (serviceTemplates.length) return serviceTemplates
   }
+  // Replica count must be an integer in [min, max]; max is optional.
+  // Mirrors the KubeDB validating webhook so invalid values are caught in the form.
+  function validateReplicas(path, min, max) {
+    const value = getValue(model, path)
+    const replicas = Number(value)
+    const lo = Number(min)
+    const hi = max === undefined || max === '' ? Infinity : Number(max)
+    if (
+      value === '' ||
+      value == null ||
+      !Number.isInteger(replicas) ||
+      replicas < lo ||
+      replicas > hi
+    ) {
+      return hi === Infinity
+        ? `Replicas must be at least ${lo}`
+        : `Replicas must be between ${lo} and ${hi}`
+    }
+    return ''
+  }
+
   return {
+    validateReplicas,
     onReferSecretChange,
     showReferSecretSwitch,
     getDefaultValue,
