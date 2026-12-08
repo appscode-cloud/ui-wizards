@@ -1627,8 +1627,25 @@ export const useFunc = (model, { akp } = {}) => {
     return ''
   }
 
+  // The webhook allows Multi-Primary group replication only from MySQL 8.4.2.
+  // Versions compare like Masterminds semver: missing parts are 0 and a
+  // pre-release suffix (e.g. 8.4.2-v1) sorts before the release.
+  function validateGroupReplicationMode() {
+    if (getValue(model, '/spec/groupReplication/mode') !== 'Multi-Primary') return ''
+    const version = getValue(model, '/spec/admin/databases/MySQL/versions/default') || ''
+    const match = /^v?(\d+)(?:\.(\d+))?(?:\.(\d+))?(-[^+]*)?/.exec(version)
+    if (!match) return 'Multi-Primary mode requires MySQL 8.4.2 or later'
+    const [major, minor, patch] = match.slice(1, 4).map((n) => Number(n || 0))
+    const core = major * 1e6 + minor * 1e3 + patch
+    if (core < 8004002 || (core === 8004002 && match[4])) {
+      return 'Multi-Primary mode requires MySQL 8.4.2 or later'
+    }
+    return ''
+  }
+
   return {
     validateReplicas,
+    validateGroupReplicationMode,
     showBackupStorage,
     getBackupStorages,
     onArchiverBackupStorageChange,

@@ -1333,8 +1333,19 @@ export const useFunc = (model, { akp } = {}) => {
     return ''
   }
 
+  // The webhook needs at least 3 shards (spec.cluster.shards) in Cluster mode.
+  function validateRedisShards() {
+    const value = getValue(model, '/spec/cluster/master')
+    const shards = Number(value)
+    if (value === '' || value == null || !Number.isInteger(shards) || shards < 3) {
+      return 'Shards must be at least 3'
+    }
+    return ''
+  }
+
   return {
     validateReplicas,
+    validateRedisShards,
     showBackupStorage,
     getBackupStorages,
     isInitScriptOn,
