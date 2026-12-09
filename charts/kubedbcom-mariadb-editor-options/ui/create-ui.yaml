@@ -32,6 +32,11 @@ step:
     label: Replicas
     schema: schema/properties/spec/properties/replicas
     type: input
+    validation:
+      name: validateReplicas|/spec/replicas|3|Infinity
+      type: custom
+      watchPaths:
+      - schema/properties/spec/properties/replicas
   - elements:
     - label: ""
       subtitle: Select a machine profile to allocate CPU and memory resources for
@@ -107,6 +112,11 @@ step:
       - label: MaxScale Replicas
         schema: schema/properties/spec/properties/maxscale/properties/replicas
         type: input
+        validation:
+          name: validateReplicas|/spec/maxscale/replicas|1|Infinity
+          type: custom
+          watchPaths:
+          - schema/properties/spec/properties/maxscale/properties/replicas
       - label: MaxScale Storage Size
         schema: schema/properties/spec/properties/maxscale/properties/persistence/properties/size
         type: input

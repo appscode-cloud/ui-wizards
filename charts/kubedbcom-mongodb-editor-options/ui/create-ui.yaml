@@ -38,6 +38,11 @@ step:
       - label: Replicaset Number
         schema: schema/properties/spec/properties/replicaSet/properties/replicas
         type: input
+        validation:
+          name: validateReplicas|/spec/replicaSet/replicas|1|Infinity
+          type: custom
+          watchPaths:
+          - schema/properties/spec/properties/replicaSet/properties/replicas
         watcher:
           func: updateSuffix
           paths:
@@ -89,9 +94,19 @@ step:
         - label: Shards
           schema: schema/properties/spec/properties/shardTopology/properties/shard/properties/shards
           type: input
+          validation:
+            name: validateMongoDBShards
+            type: custom
+            watchPaths:
+            - schema/properties/spec/properties/shardTopology/properties/shard/properties/shards
         - label: Replicaset Number
           schema: schema/properties/spec/properties/shardTopology/properties/shard/properties/replicas
           type: input
+          validation:
+            name: validateReplicas|/spec/shardTopology/shard/replicas|1|Infinity
+            type: custom
+            watchPaths:
+            - schema/properties/spec/properties/shardTopology/properties/shard/properties/replicas
         - label: Storage size
           schema: schema/properties/spec/properties/shardTopology/properties/shard/properties/persistence/properties/size
           type: input
@@ -152,6 +167,11 @@ step:
         - label: Replicaset Number
           schema: schema/properties/spec/properties/shardTopology/properties/configServer/properties/replicas
           type: input
+          validation:
+            name: validateReplicas|/spec/shardTopology/configServer/replicas|1|Infinity
+            type: custom
+            watchPaths:
+            - schema/properties/spec/properties/shardTopology/properties/configServer/properties/replicas
         - label: Storage size
           schema: schema/properties/spec/properties/shardTopology/properties/configServer/properties/persistence/properties/size
           type: input
@@ -212,6 +232,11 @@ step:
         label: Replicaset number
         schema: schema/properties/spec/properties/shardTopology/properties/mongos/properties/replicas
         type: input
+        validation:
+          name: validateReplicas|/spec/shardTopology/mongos/replicas|1|Infinity
+          type: custom
+          watchPaths:
+          - schema/properties/spec/properties/shardTopology/properties/mongos/properties/replicas
       - elements:
         - init:
             type: func
@@ -494,6 +519,11 @@ step:
         - label: Replicas
           schema: schema/properties/spec/properties/hidden/properties/replicas
           type: input
+          validation:
+            name: validateReplicas|/spec/hidden/replicas|1|Infinity
+            type: custom
+            watchPaths:
+            - schema/properties/spec/properties/hidden/properties/replicas
         - label: Persistence Size
           schema: schema/properties/spec/properties/hidden/properties/persistence/properties/size
           type: input

@@ -31,6 +31,11 @@ step:
       - label: Replicaset Number
         schema: schema/properties/spec/properties/replicas
         type: input
+        validation:
+          name: validateReplicas|/spec/replicas|3|9
+          type: custom
+          watchPaths:
+          - schema/properties/spec/properties/replicas
       - label: Mode
         options:
         - text: Single-Primary
@@ -39,6 +44,12 @@ step:
           value: Multi-Primary
         schema: schema/properties/spec/properties/groupReplication/properties/mode
         type: select
+        validation:
+          name: validateGroupReplicationMode
+          type: custom
+          watchPaths:
+          - schema/properties/spec/properties/groupReplication/properties/mode
+          - schema/properties/spec/properties/admin/properties/databases/properties/MySQL/properties/versions/properties/default
       showLabels: true
       type: horizontal-layout
     if:
@@ -50,9 +61,19 @@ step:
       - label: Replicaset Number
         schema: schema/properties/spec/properties/replicas
         type: input
+        validation:
+          name: validateReplicas|/spec/replicas|1|Infinity
+          type: custom
+          watchPaths:
+          - schema/properties/spec/properties/replicas
       - label: Router Number
         schema: schema/properties/spec/properties/innoDBCluster/properties/router/properties/replicas
         type: input
+        validation:
+          name: validateReplicas|/spec/innoDBCluster/router/replicas|1|Infinity
+          type: custom
+          watchPaths:
+          - schema/properties/spec/properties/innoDBCluster/properties/router/properties/replicas
       - label: Mode
         options:
         - text: Single-Primary

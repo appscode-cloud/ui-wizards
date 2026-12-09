@@ -31,6 +31,11 @@ step:
       label: Replicaset number
       schema: schema/properties/spec/properties/replicas
       type: input
+      validation:
+        name: validateReplicas|/spec/replicas|1|Infinity
+        type: custom
+        watchPaths:
+        - schema/properties/spec/properties/replicas
     if:
       name: isEqualToModelPathValue|Combined|/spec/mode
       type: function
@@ -46,6 +51,11 @@ step:
         - label: Replicaset number
           schema: schema/properties/spec/properties/topology/properties/controller/properties/replicas
           type: input
+          validation:
+            name: validateReplicas|/spec/topology/controller/replicas|1|Infinity
+            type: custom
+            watchPaths:
+            - schema/properties/spec/properties/topology/properties/controller/properties/replicas
         - label: Storage size
           schema: schema/properties/spec/properties/topology/properties/controller/properties/persistence/properties/size
           type: input
@@ -106,6 +116,11 @@ step:
         - label: Replicaset number
           schema: schema/properties/spec/properties/topology/properties/broker/properties/replicas
           type: input
+          validation:
+            name: validateReplicas|/spec/topology/broker/replicas|1|Infinity
+            type: custom
+            watchPaths:
+            - schema/properties/spec/properties/topology/properties/broker/properties/replicas
         - label: Storage size
           schema: schema/properties/spec/properties/topology/properties/broker/properties/persistence/properties/size
           type: input

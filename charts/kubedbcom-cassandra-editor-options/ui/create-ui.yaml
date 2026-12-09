@@ -32,6 +32,12 @@ step:
     label: Replicaset number
     schema: schema/properties/spec/properties/replicas
     type: input
+    validation:
+      name: validateCassandraReplicas
+      type: custom
+      watchPaths:
+      - schema/properties/spec/properties/replicas
+      - schema/properties/spec/properties/topology/properties/racks
   - elements:
     - label: ""
       subtitle: Select a machine profile to allocate CPU and memory resources for

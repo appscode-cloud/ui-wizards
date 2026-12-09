@@ -1606,7 +1606,47 @@ export const useFunc = (model, { akp } = {}) => {
     }
   }
 
+  // Replica count must be an integer in [min, max]; max may be Infinity. Form rules
+  // always pass max, as the form appends the field value after the pipe args.
+  // Mirrors the KubeDB validating webhook so invalid values are caught in the form.
+  function validateReplicas(path, min, max) {
+    const value = getValue(model, path)
+    const replicas = Number(value)
+    const lo = Number(min)
+    const hi = max === undefined || max === '' ? Infinity : Number(max)
+    if (
+      value === '' ||
+      value == null ||
+      !Number.isInteger(replicas) ||
+      replicas < lo ||
+      replicas > hi
+    ) {
+      return hi === Infinity
+        ? `Replicas must be at least ${lo}`
+        : `Replicas must be between ${lo} and ${hi}`
+    }
+    return ''
+  }
+
+  // The webhook allows Multi-Primary group replication only from MySQL 8.4.2.
+  // Versions compare like Masterminds semver: missing parts are 0 and a
+  // pre-release suffix (e.g. 8.4.2-v1) sorts before the release.
+  function validateGroupReplicationMode() {
+    if (getValue(model, '/spec/groupReplication/mode') !== 'Multi-Primary') return ''
+    const version = getValue(model, '/spec/admin/databases/MySQL/versions/default') || ''
+    const match = /^v?(\d+)(?:\.(\d+))?(?:\.(\d+))?(-[^+]*)?/.exec(version)
+    if (!match) return 'Multi-Primary mode requires MySQL 8.4.2 or later'
+    const [major, minor, patch] = match.slice(1, 4).map((n) => Number(n || 0))
+    const core = major * 1e6 + minor * 1e3 + patch
+    if (core < 8004002 || (core === 8004002 && match[4])) {
+      return 'Multi-Primary mode requires MySQL 8.4.2 or later'
+    }
+    return ''
+  }
+
   return {
+    validateReplicas,
+    validateGroupReplicationMode,
     showBackupStorage,
     getBackupStorages,
     onArchiverBackupStorageChange,

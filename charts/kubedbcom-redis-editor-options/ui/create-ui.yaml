@@ -31,10 +31,20 @@ step:
       - label: Shards
         schema: schema/properties/spec/properties/cluster/properties/master
         type: input
+        validation:
+          name: validateRedisShards
+          type: custom
+          watchPaths:
+          - schema/properties/spec/properties/cluster/properties/master
       - customClass: mb-20
         label: Replica Number
         schema: schema/properties/spec/properties/cluster/properties/replicas
         type: input
+        validation:
+          name: validateReplicas|/spec/cluster/replicas|2|Infinity
+          type: custom
+          watchPaths:
+          - schema/properties/spec/properties/cluster/properties/replicas
       showLabels: true
       type: horizontal-layout
     if:
@@ -75,6 +85,11 @@ step:
       label: Replica Number
       schema: schema/properties/spec/properties/replicas
       type: input
+      validation:
+        name: validateReplicas|/spec/replicas|1|Infinity
+        type: custom
+        watchPaths:
+        - schema/properties/spec/properties/replicas
     if:
       name: isEqualToModelPathValue|Sentinel|/spec/mode
       type: function
