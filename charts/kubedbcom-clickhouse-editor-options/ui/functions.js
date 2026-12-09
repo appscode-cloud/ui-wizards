@@ -1496,8 +1496,19 @@ export const useFunc = (model, { akp } = {}) => {
     return ''
   }
 
+  // The webhook needs at least 1 shard (spec.clusterTopology.cluster[].shards).
+  function validateClickHouseShards() {
+    const value = getValue(model, '/spec/topology/cluster/shards')
+    const shards = Number(value)
+    if (value === '' || value == null || !Number.isInteger(shards) || shards < 1) {
+      return 'Shards must be at least 1'
+    }
+    return ''
+  }
+
   return {
     validateReplicas,
+    validateClickHouseShards,
     showBackupStorage,
     getBackupStorages,
     showArchiver,
