@@ -1201,7 +1201,8 @@ export const useFunc = (model, { akp } = {}) => {
     }
   }
 
-  // Replica count must be an integer in [min, max]; max is optional.
+  // Replica count must be an integer in [min, max]; max may be Infinity. Form rules
+  // always pass max, as the form appends the field value after the pipe args.
   // Mirrors the KubeDB validating webhook so invalid values are caught in the form.
   function validateReplicas(path, min, max) {
     const value = getValue(model, path)
