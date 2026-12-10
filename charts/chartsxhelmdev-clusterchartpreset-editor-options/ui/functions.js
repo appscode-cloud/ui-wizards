@@ -1016,58 +1016,36 @@ export const useFunc = (model, { akp } = {}) => {
   }
 
   function getAvailableMachines() {
-    if (!isCustomProfileOn()) {
-      syncAvailableMachines()
-      return machineOptions()
-    }
-    let machines = getValue(model, '/spec/admin/machineProfiles/available') || []
-    return machines
+    return getValue(model, '/spec/admin/machineProfiles/available') || []
   }
 
-  function syncAvailableMachines() {
-    if (isCustomProfileOn()) return
-
-    const ids = machineOptions().map((item) => item.value)
-    const current = getValue(model, '/spec/admin/machineProfiles/available') || []
-
-    const unchanged = current.length === ids.length && current.every((item, i) => item === ids[i])
-    if (unchanged) return
-
+  function setAvailable(value) {
     commit('wizard/model$update', {
       path: '/spec/admin/machineProfiles/available',
-      value: ids,
+      value,
       force: true,
     })
   }
 
-  let curatedMachines = []
+  // Switching custom on only adds 'custom'; switching it off only removes 'custom'.
   function onCustomProfileToggle() {
+    const avl = getValue(model, '/spec/admin/machineProfiles/available') || []
+    const hasCustom = avl.includes('custom')
+
     if (isCustomProfileOn()) {
-      if (curatedMachines.length)
-        commit('wizard/model$update', {
-          path: '/spec/admin/machineProfiles/available',
-          value: curatedMachines,
-          force: true,
-        })
+      if (!hasCustom) setAvailable(['custom', ...avl])
       return
     }
 
-    curatedMachines = getValue(model, '/spec/admin/machineProfiles/available') || []
+    if (hasCustom) setAvailable(avl.filter((item) => item !== 'custom'))
 
-    const ids = machineOptions().map((item) => item.value)
     const def = getValue(model, '/spec/admin/machineProfiles/default') || ''
-    if (def && !ids.includes(def))
+    if (def === 'custom')
       commit('wizard/model$update', {
         path: '/spec/admin/machineProfiles/default',
         value: '',
         force: true,
       })
-
-    syncAvailableMachines()
-  }
-
-  function onDefaultMachineChange() {
-    syncAvailableMachines()
   }
 
   function isKnownProfileToggled(index) {
@@ -1219,7 +1197,6 @@ export const useFunc = (model, { akp } = {}) => {
     getAvailableMachines,
     isCustomProfileOn,
     onCustomProfileToggle,
-    onDefaultMachineChange,
     setCustomAvlMachine,
     onMachineProfileChange,
     setMachineProfiles,
