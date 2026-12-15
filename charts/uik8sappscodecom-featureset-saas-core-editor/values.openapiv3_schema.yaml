@@ -5527,6 +5527,8 @@ properties:
                             type: array
                           ttlSecondsAfterFinished:
                             type: integer
+                          updateExistingCRDs:
+                            type: boolean
                         required:
                         - enabled
                         type: object
@@ -8307,8 +8309,17 @@ properties:
                           ocRouterName:
                             type: string
                           policy:
+                            enum:
+                            - sync
+                            - upsert-only
+                            - create-only
                             type: string
                           provider:
+                            enum:
+                            - aws
+                            - cloudflare
+                            - azure
+                            - google
                             type: string
                           registry:
                             type: string

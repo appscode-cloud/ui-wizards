@@ -125,7 +125,7 @@ capabilities:
   - ALL
 runAsGroup: 0
 runAsNonRoot: true
-runAsUser: {{ $.Values.spec.openshift.securityContext.runAsUser | default 54321 }}
+runAsUser: {{ $.Values.spec.openshift.securityContext.runAsUser | default 1000 }}
 seccompProfile:
   type: RuntimeDefault
 {{- end }}
@@ -185,11 +185,9 @@ seccompProfile:
   {{- end }}
 {{- end }}
 
-{{- $init_res := dict "limits" (dict "memory" "512Mi") "requests" (dict "cpu" "200m" "memory" "256Mi") -}}
 {{- $sidecar_res := dict "limits" (dict "memory" "256Mi") "requests" (dict "cpu" "200m" "memory" "256Mi") -}}
 
 {{- $_ := set . "res" $res -}}
-{{- $_ = set . "init_res" $init_res -}}
 {{- $_ = set . "sidecar_res" $sidecar_res -}}
 {{- $_ = set . "mixcoord_res" $mixcoord_res -}}
 {{- $_ = set . "proxy_res" $proxy_res -}}
