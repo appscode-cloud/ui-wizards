@@ -3071,6 +3071,12 @@ properties:
                           type: object
                           x-kubernetes-preserve-unknown-fields: true
                         type: object
+                      disableVersions:
+                        additionalProperties:
+                          items:
+                            type: string
+                          type: array
+                        type: object
                       distro:
                         properties:
                           openshift:
@@ -5733,6 +5739,22 @@ properties:
                         - openshift
                         - ubi
                         type: object
+                      documentdb:
+                        properties:
+                          backup:
+                            properties:
+                              args:
+                                type: string
+                            type: object
+                          restore:
+                            properties:
+                              args:
+                                type: string
+                            type: object
+                        required:
+                        - backup
+                        - restore
+                        type: object
                       druid:
                         properties:
                           backup:
@@ -5966,6 +5988,7 @@ properties:
                     required:
                     - cassandra
                     - clickhouse
+                    - documentdb
                     - druid
                     - elasticsearch
                     - enabled
@@ -7418,6 +7441,21 @@ properties:
                         type: object
                       criticalAddon:
                         type: boolean
+                      dcDR:
+                        properties:
+                          coordBurst:
+                            format: int32
+                            type: integer
+                          coordKubeconfigSecret:
+                            type: string
+                          coordQPS:
+                            format: int32
+                            type: integer
+                          enabled:
+                            type: boolean
+                          localDC:
+                            type: string
+                        type: object
                       distro:
                         properties:
                           openshift:
@@ -10655,13 +10693,6 @@ properties:
                     type: object
                   archiver:
                     properties:
-                      backupStorage:
-                        properties:
-                          toggle:
-                            type: boolean
-                        required:
-                        - toggle
-                        type: object
                       enable:
                         properties:
                           default:
@@ -10697,13 +10728,6 @@ properties:
                     type: object
                   backup:
                     properties:
-                      backupStorage:
-                        properties:
-                          toggle:
-                            type: boolean
-                        required:
-                        - toggle
-                        type: object
                       by:
                         default: BackupConfiguration
                         enum:
@@ -10826,7 +10850,6 @@ properties:
                             - toggle
                             type: object
                         required:
-                        - mode
                         - versions
                         type: object
                       ClickHouse:
@@ -10862,7 +10885,6 @@ properties:
                             - toggle
                             type: object
                         required:
-                        - mode
                         - versions
                         type: object
                       DB2:
@@ -10898,7 +10920,6 @@ properties:
                             - toggle
                             type: object
                         required:
-                        - mode
                         - versions
                         type: object
                       Druid:
@@ -10934,7 +10955,6 @@ properties:
                             - toggle
                             type: object
                         required:
-                        - mode
                         - versions
                         type: object
                       Elasticsearch:
@@ -10970,7 +10990,6 @@ properties:
                             - toggle
                             type: object
                         required:
-                        - mode
                         - versions
                         type: object
                       HanaDB:
@@ -11006,7 +11025,6 @@ properties:
                             - toggle
                             type: object
                         required:
-                        - mode
                         - versions
                         type: object
                       Hazelcast:
@@ -11042,7 +11060,6 @@ properties:
                             - toggle
                             type: object
                         required:
-                        - mode
                         - versions
                         type: object
                       Ignite:
@@ -11078,7 +11095,6 @@ properties:
                             - toggle
                             type: object
                         required:
-                        - mode
                         - versions
                         type: object
                       Kafka:
@@ -11114,7 +11130,6 @@ properties:
                             - toggle
                             type: object
                         required:
-                        - mode
                         - versions
                         type: object
                       MSSQLServer:
@@ -11150,7 +11165,6 @@ properties:
                             - toggle
                             type: object
                         required:
-                        - mode
                         - versions
                         type: object
                       MariaDB:
@@ -11186,7 +11200,6 @@ properties:
                             - toggle
                             type: object
                         required:
-                        - mode
                         - versions
                         type: object
                       Memcached:
@@ -11222,7 +11235,6 @@ properties:
                             - toggle
                             type: object
                         required:
-                        - mode
                         - versions
                         type: object
                       Milvus:
@@ -11258,7 +11270,6 @@ properties:
                             - toggle
                             type: object
                         required:
-                        - mode
                         - versions
                         type: object
                       MongoDB:
@@ -11294,7 +11305,6 @@ properties:
                             - toggle
                             type: object
                         required:
-                        - mode
                         - versions
                         type: object
                       MySQL:
@@ -11330,7 +11340,6 @@ properties:
                             - toggle
                             type: object
                         required:
-                        - mode
                         - versions
                         type: object
                       Neo4j:
@@ -11366,7 +11375,6 @@ properties:
                             - toggle
                             type: object
                         required:
-                        - mode
                         - versions
                         type: object
                       Oracle:
@@ -11402,7 +11410,6 @@ properties:
                             - toggle
                             type: object
                         required:
-                        - mode
                         - versions
                         type: object
                       PerconaXtraDB:
@@ -11438,7 +11445,6 @@ properties:
                             - toggle
                             type: object
                         required:
-                        - mode
                         - versions
                         type: object
                       PgBouncer:
@@ -11474,7 +11480,6 @@ properties:
                             - toggle
                             type: object
                         required:
-                        - mode
                         - versions
                         type: object
                       Pgpool:
@@ -11510,7 +11515,6 @@ properties:
                             - toggle
                             type: object
                         required:
-                        - mode
                         - versions
                         type: object
                       Postgres:
@@ -11546,7 +11550,6 @@ properties:
                             - toggle
                             type: object
                         required:
-                        - mode
                         - versions
                         type: object
                       ProxySQL:
@@ -11582,7 +11585,6 @@ properties:
                             - toggle
                             type: object
                         required:
-                        - mode
                         - versions
                         type: object
                       Qdrant:
@@ -11618,7 +11620,6 @@ properties:
                             - toggle
                             type: object
                         required:
-                        - mode
                         - versions
                         type: object
                       RabbitMQ:
@@ -11654,7 +11655,6 @@ properties:
                             - toggle
                             type: object
                         required:
-                        - mode
                         - versions
                         type: object
                       Redis:
@@ -11690,7 +11690,6 @@ properties:
                             - toggle
                             type: object
                         required:
-                        - mode
                         - versions
                         type: object
                       Singlestore:
@@ -11726,7 +11725,6 @@ properties:
                             - toggle
                             type: object
                         required:
-                        - mode
                         - versions
                         type: object
                       Solr:
@@ -11762,7 +11760,6 @@ properties:
                             - toggle
                             type: object
                         required:
-                        - mode
                         - versions
                         type: object
                       Weaviate:
@@ -11798,7 +11795,6 @@ properties:
                             - toggle
                             type: object
                         required:
-                        - mode
                         - versions
                         type: object
                       ZooKeeper:
@@ -11834,7 +11830,6 @@ properties:
                             - toggle
                             type: object
                         required:
-                        - mode
                         - versions
                         type: object
                     type: object
@@ -12000,6 +11995,35 @@ properties:
                                 type: object
                             type: object
                         type: object
+                      serviceMonitor:
+                        properties:
+                          endpoints:
+                            items:
+                              properties:
+                                port:
+                                  type: string
+                                relabelings:
+                                  items:
+                                    properties:
+                                      action:
+                                        type: string
+                                      sourceLabels:
+                                        items:
+                                          type: string
+                                        type: array
+                                      targetLabel:
+                                        type: string
+                                    type: object
+                                  type: array
+                              type: object
+                            type: array
+                          interval:
+                            type: string
+                          labels:
+                            additionalProperties:
+                              type: string
+                            type: object
+                        type: object
                       toggle:
                         type: boolean
                     required:
@@ -12021,6 +12045,21 @@ properties:
                     - default
                     - toggle
                     type: object
+                  serviceTemplates:
+                    items:
+                      properties:
+                        alias:
+                          type: string
+                        annotations:
+                          additionalProperties:
+                            type: string
+                          type: object
+                        svcType:
+                          type: string
+                      required:
+                      - alias
+                      type: object
+                    type: array
                   showPreview:
                     type: boolean
                   storageClasses:

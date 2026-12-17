@@ -130,6 +130,18 @@ seccompProfile:
   type: RuntimeDefault
 {{- end }}
 
+{{- define "maxscale.container.securityContext" -}}
+allowPrivilegeEscalation: false
+capabilities:
+  drop:
+  - ALL
+runAsGroup: 0
+runAsNonRoot: true
+runAsUser: {{ $.Values.spec.openshift.securityContext.runAsUser | default 997 }}
+seccompProfile:
+  type: RuntimeDefault
+{{- end }}
+
 {{- define "resource-profiles" -}}
 {{- $machines := .Files.Get "data/machines.yaml" | fromYaml -}}
 {{- $profiles := "" -}}
@@ -144,13 +156,37 @@ seccompProfile:
     {{- $profiles = .id -}}
   {{- end }}
 {{- end }}
+{{- $maxscale_res := .Values.spec.maxscale.podResources.resources -}}
+{{- if and .Values.spec.maxscale.podResources.machine (hasKey $machines .Values.spec.maxscale.podResources.machine) }}
+  {{- $maxscale_res = get (get $machines .Values.spec.maxscale.podResources.machine) "resources" }}
+{{- end }}
+{{- range .Values.spec.admin.machineProfiles.machines }}
+  {{- if and $.Values.spec.maxscale.podResources.machine (eq .id $.Values.spec.maxscale.podResources.machine) }}
+    {{- $maxscale_res = dict "requests" .limits "limits" .limits }}
+  {{- end }}
+{{- end }}
 {{- $init_res := dict "limits" (dict "memory" "512Mi") "requests" (dict "cpu" "200m" "memory" "256Mi") -}}
 {{- $sidecar_res := dict "limits" (dict "memory" "256Mi") "requests" (dict "cpu" "200m" "memory" "256Mi") -}}
 
 
 {{- $_ := set . "res" $res -}}
+{{- $_ = set . "maxscale_res" $maxscale_res -}}
 {{- $_ = set . "init_res" $init_res -}}
 {{- $_ = set . "sidecar_res" $sidecar_res -}}
 
 {{- $profiles | toJson -}}
 {{- end -}}
+
+{{/*
+Non-empty when the user picked a BackupStorage that differs from the default Archiver's,
+so the chart must create its own Archiver.
+*/}}
+{{- define "kubedbcom-mariadb-editor.customArchiver" -}}
+{{- $archiver := .Values.spec.archiver -}}
+{{- if and .Values.spec.admin.archiver.enable.default $archiver $archiver.spec $archiver.backupStorage -}}
+{{- $defaultRef := dig "backupStorage" "ref" dict $archiver.spec -}}
+{{- if or (ne $archiver.backupStorage.name ($defaultRef.name | default "")) (ne $archiver.backupStorage.namespace ($defaultRef.namespace | default "")) -}}
+true
+{{- end -}}
+{{- end -}}
+{{- end }}

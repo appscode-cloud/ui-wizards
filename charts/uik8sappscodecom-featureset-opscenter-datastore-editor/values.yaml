@@ -25,7 +25,7 @@ resources:
             kind: HelmRepository
             name: appscode-charts-oci
             namespace: kubeops
-          version: v2026.7.10
+          version: v2026.10.12
       install:
         crds: CreateReplace
         createNamespace: true
@@ -67,7 +67,7 @@ resources:
             kind: HelmRepository
             name: appscode-charts-oci
             namespace: kubeops
-          version: v2026.7.10
+          version: v2026.10.12
       install:
         crds: CreateReplace
         createNamespace: true
@@ -98,7 +98,7 @@ resources:
             kind: HelmRepository
             name: appscode-charts-oci
             namespace: kubeops
-          version: v2026.7.10
+          version: v2026.11.30
       install:
         crds: CreateReplace
         createNamespace: true
@@ -117,8 +117,6 @@ resources:
         alert:
           toggle: true
         archiver:
-          backupStorage:
-            toggle: false
           enable:
             default: false
             toggle: true
@@ -126,8 +124,6 @@ resources:
           customize: true
           referExisting: true
         backup:
-          backupStorage:
-            toggle: false
           by: BackupConfiguration
           enable:
             default: true
@@ -153,7 +149,7 @@ resources:
             mode:
               available:
                 - Standalone
-                - Cluster
+                - Replicaset
               default: Standalone
               toggle: true
             versions:
@@ -186,7 +182,7 @@ resources:
             mode:
               available:
                 - Standalone
-                - HADR
+                - Replicaset
               default: Standalone
               toggle: true
             versions:
@@ -239,9 +235,9 @@ resources:
           Hazelcast:
             mode:
               available:
-                - Standalone
-                - Cluster
-              default: Cluster
+                - Combined
+                - Topology
+              default: Topology
               toggle: true
             versions:
               available: []
@@ -284,9 +280,8 @@ resources:
             mode:
               available:
                 - Standalone
-                - GaleraCluster
-                - MariaDBReplication
-              default: GaleraCluster
+                - Replicaset
+              default: Replicaset
               toggle: true
             versions:
               available: []
@@ -296,8 +291,8 @@ resources:
             mode:
               available:
                 - Standalone
-                - Distributed
-              default: Distributed
+                - Replicaset
+              default: Replicaset
               toggle: true
             versions:
               available: []
@@ -340,17 +335,6 @@ resources:
               available: []
               default: ""
               toggle: true
-          Neo4j:
-            mode:
-              available:
-                - Standalone
-                - Cluster
-              default: Cluster
-              toggle: true
-            versions:
-              available: []
-              default: ""
-              toggle: true
           Oracle:
             mode:
               available:
@@ -365,19 +349,32 @@ resources:
           PerconaXtraDB:
             mode:
               available:
-                - Cluster
-              default: Cluster
+                - Standalone
+                - Replicaset
+              default: Replicaset
               toggle: true
             versions:
               available: []
               default: ""
               toggle: true
           PgBouncer:
+            mode:
+              available:
+                - Standalone
+                - Replicaset
+              default: Replicaset
+              toggle: true
             versions:
               available: []
               default: ""
               toggle: true
           Pgpool:
+            mode:
+              available:
+                - Standalone
+                - Replicaset
+              default: Replicaset
+              toggle: true
             versions:
               available: []
               default: ""
@@ -398,8 +395,8 @@ resources:
             mode:
               available:
                 - Standalone
-                - Cluster
-              default: Cluster
+                - Replicaset
+              default: Replicaset
               toggle: true
             versions:
               available: []
@@ -453,9 +450,10 @@ resources:
           Solr:
             mode:
               available:
-                - Combined
+                - Standalone
+                - Replicaset
                 - Topology
-              default: Topology
+              default: Replicaset
               toggle: true
             versions:
               available: []
@@ -476,8 +474,8 @@ resources:
             mode:
               available:
                 - Standalone
-                - Ensemble
-              default: Ensemble
+                - Replicaset
+              default: Replicaset
               toggle: true
             versions:
               available: []

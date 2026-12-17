@@ -58,7 +58,7 @@ resources:
             kind: HelmRepository
             name: appscode-charts-oci
             namespace: kubeops
-          version: v2026.1.15
+          version: v2026.9.18
       install:
         crds: CreateReplace
         createNamespace: true
@@ -156,37 +156,6 @@ resources:
         crds: CreateReplace
         remediation:
           retries: -1
-  helmToolkitFluxcdIoHelmRelease_patch_console_agent: # +doc-gen:break
-    apiVersion: helm.toolkit.fluxcd.io/v2
-    kind: HelmRelease
-    metadata:
-      labels:
-        app.kubernetes.io/component: patch-console-agent
-      name: patch-console-agent
-      namespace: kubeops
-    spec:
-      chart:
-        spec:
-          chart: patch-console-agent
-          sourceRef:
-            kind: HelmRepository
-            name: appscode-charts-oci
-            namespace: kubeops
-          version: 0.1.0
-      install:
-        crds: CreateReplace
-        createNamespace: true
-        remediation:
-          retries: -1
-      interval: 5m
-      releaseName: patch-console-agent
-      storageNamespace: patch-console-agent
-      targetNamespace: patch-console-agent
-      timeout: 30m
-      upgrade:
-        crds: CreateReplace
-        remediation:
-          retries: -1
   helmToolkitFluxcdIoHelmRelease_scanner: # +doc-gen:break
     apiVersion: helm.toolkit.fluxcd.io/v2
     kind: HelmRelease
@@ -218,34 +187,45 @@ resources:
         crds: CreateReplace
         remediation:
           retries: -1
-  helmToolkitFluxcdIoHelmRelease_trivy_operator: # +doc-gen:break
+  helmToolkitFluxcdIoHelmRelease_trust_console_agent: # +doc-gen:break
     apiVersion: helm.toolkit.fluxcd.io/v2
     kind: HelmRelease
     metadata:
       labels:
-        app.kubernetes.io/component: trivy-operator
-      name: trivy-operator
+        app.kubernetes.io/component: trust-console-agent
+      name: trust-console-agent
       namespace: kubeops
     spec:
       chart:
         spec:
-          chart: trivy-operator
+          chart: trust-console-agent
           sourceRef:
             kind: HelmRepository
             name: appscode-charts-oci
             namespace: kubeops
-          version: 0.38.1
+          version: v2026.11.15
       install:
         crds: CreateReplace
         createNamespace: true
         remediation:
           retries: -1
       interval: 5m
-      releaseName: trivy-operator
-      storageNamespace: trivy-system
-      targetNamespace: trivy-system
+      releaseName: trust-console-agent
+      storageNamespace: kubeops
+      targetNamespace: kubeops
       timeout: 30m
       upgrade:
         crds: CreateReplace
         remediation:
           retries: -1
+      values:
+        admission:
+          enabled: false
+        bootstrapSecret: trust-console-agent-bootstrap
+        image:
+          registry: ghcr.io
+          repository: appscode/trust-console
+        writes:
+          directActuator: false
+          enabled: true
+          provisioning: false
