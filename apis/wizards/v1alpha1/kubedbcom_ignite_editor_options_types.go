@@ -54,7 +54,7 @@ type KubedbcomIgniteEditorOptionsSpecSpec struct {
 	PodResources   PodResources   `json:"podResources"`
 	AuthSecret     AuthSecret     `json:"authSecret"`
 	DeletionPolicy DeletionPolicy `json:"deletionPolicy"`
-	Configuration  string         `json:"configuration"`
+	Configuration  Configuration  `json:"configuration"`
 	// +optional
 	ServiceTemplates []IgniteServiceTemplate `json:"serviceTemplates"`
 	Admin            AdminOptions            `json:"admin"`
