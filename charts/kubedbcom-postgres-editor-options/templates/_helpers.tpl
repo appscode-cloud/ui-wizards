@@ -128,7 +128,7 @@ runAsNonRoot: true
 {{- if hasPrefix "timescaledb-" $version }}
 runAsUser: 70
 runAsGroup: 70
-{{- else if $version | regexMatch "^[0-9]+\\.[0-9]+$" }}
+{{- else if $version | regexMatch "^[0-9]+\\.[0-9]+(-appscode)?(-ext)?$" }}
 runAsUser: 70
 runAsGroup: 70
 {{- else }}
