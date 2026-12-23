@@ -352,6 +352,51 @@ resources:
         crds: CreateReplace
         remediation:
           retries: -1
+  helmToolkitFluxcdIoHelmRelease_service_vault: # +doc-gen:break
+    apiVersion: helm.toolkit.fluxcd.io/v2
+    kind: HelmRelease
+    metadata:
+      labels:
+        app.kubernetes.io/component: service-vault
+      name: service-vault
+      namespace: kubeops
+    spec:
+      chart:
+        spec:
+          chart: service-vault
+          sourceRef:
+            kind: HelmRepository
+            name: appscode-charts-oci
+            namespace: kubeops
+          version: v2026.11.15
+      install:
+        crds: Skip
+        createNamespace: true
+        remediation:
+          retries: -1
+      interval: 5m
+      releaseName: service-vault
+      storageNamespace: ace
+      targetNamespace: ace
+      timeout: 30m
+      upgrade:
+        crds: Skip
+        remediation:
+          retries: -1
+      values:
+        gateway:
+          enabled: false
+        kubevault:
+          enabled: false
+        pkiIssuer:
+          enabled: false
+        vaultServer:
+          name: vault
+          relay:
+            clusterSet: ""
+          tls:
+            caSecretName: vault-ca
+            createCA: true
   helmToolkitFluxcdIoHelmRelease_vault: # +doc-gen:break
     apiVersion: helm.toolkit.fluxcd.io/v2
     kind: HelmRelease

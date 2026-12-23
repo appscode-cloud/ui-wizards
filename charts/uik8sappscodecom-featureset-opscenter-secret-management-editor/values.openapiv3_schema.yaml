@@ -8949,6 +8949,1004 @@ properties:
               rule: (has(self.chart) && !has(self.chartRef)) || (!has(self.chart)
                 && has(self.chartRef))
         type: object
+      helmToolkitFluxcdIoHelmRelease_service_vault:
+        properties:
+          apiVersion:
+            type: string
+          kind:
+            type: string
+          metadata:
+            properties:
+              annotations:
+                additionalProperties:
+                  type: string
+                type: object
+              labels:
+                additionalProperties:
+                  type: string
+                type: object
+              name:
+                type: string
+              namespace:
+                type: string
+            type: object
+          spec:
+            properties:
+              chart:
+                properties:
+                  metadata:
+                    properties:
+                      annotations:
+                        additionalProperties:
+                          type: string
+                        type: object
+                      labels:
+                        additionalProperties:
+                          type: string
+                        type: object
+                    type: object
+                  spec:
+                    properties:
+                      chart:
+                        maxLength: 2048
+                        minLength: 1
+                        type: string
+                      ignoreMissingValuesFiles:
+                        type: boolean
+                      interval:
+                        pattern: ^([0-9]+(\.[0-9]+)?(ms|s|m|h))+$
+                        type: string
+                      reconcileStrategy:
+                        default: ChartVersion
+                        enum:
+                        - ChartVersion
+                        - Revision
+                        type: string
+                      sourceRef:
+                        properties:
+                          apiVersion:
+                            type: string
+                          kind:
+                            enum:
+                            - HelmRepository
+                            - GitRepository
+                            - Bucket
+                            type: string
+                          name:
+                            maxLength: 253
+                            minLength: 1
+                            type: string
+                          namespace:
+                            maxLength: 63
+                            minLength: 1
+                            type: string
+                        required:
+                        - name
+                        type: object
+                      valuesFiles:
+                        items:
+                          type: string
+                        type: array
+                      verify:
+                        properties:
+                          provider:
+                            default: cosign
+                            enum:
+                            - cosign
+                            - notation
+                            type: string
+                          secretRef:
+                            properties:
+                              name:
+                                type: string
+                            required:
+                            - name
+                            type: object
+                        required:
+                        - provider
+                        type: object
+                      version:
+                        default: '*'
+                        type: string
+                    required:
+                    - chart
+                    - sourceRef
+                    type: object
+                required:
+                - spec
+                type: object
+              chartRef:
+                properties:
+                  apiVersion:
+                    type: string
+                  kind:
+                    enum:
+                    - OCIRepository
+                    - HelmChart
+                    type: string
+                  name:
+                    maxLength: 253
+                    minLength: 1
+                    type: string
+                  namespace:
+                    maxLength: 63
+                    minLength: 1
+                    type: string
+                required:
+                - kind
+                - name
+                type: object
+              dependsOn:
+                items:
+                  properties:
+                    name:
+                      type: string
+                    namespace:
+                      type: string
+                  required:
+                  - name
+                  type: object
+                type: array
+              driftDetection:
+                properties:
+                  ignore:
+                    items:
+                      properties:
+                        paths:
+                          items:
+                            type: string
+                          type: array
+                        target:
+                          properties:
+                            annotationSelector:
+                              type: string
+                            group:
+                              type: string
+                            kind:
+                              type: string
+                            labelSelector:
+                              type: string
+                            name:
+                              type: string
+                            namespace:
+                              type: string
+                            version:
+                              type: string
+                          type: object
+                      required:
+                      - paths
+                      type: object
+                    type: array
+                  mode:
+                    enum:
+                    - enabled
+                    - warn
+                    - disabled
+                    type: string
+                type: object
+              install:
+                properties:
+                  crds:
+                    enum:
+                    - Skip
+                    - Create
+                    - CreateReplace
+                    type: string
+                  createNamespace:
+                    type: boolean
+                  disableHooks:
+                    type: boolean
+                  disableOpenAPIValidation:
+                    type: boolean
+                  disableWait:
+                    type: boolean
+                  disableWaitForJobs:
+                    type: boolean
+                  remediation:
+                    properties:
+                      ignoreTestFailures:
+                        type: boolean
+                      remediateLastFailure:
+                        type: boolean
+                      retries:
+                        type: integer
+                    type: object
+                  replace:
+                    type: boolean
+                  skipCRDs:
+                    type: boolean
+                  timeout:
+                    pattern: ^([0-9]+(\.[0-9]+)?(ms|s|m|h))+$
+                    type: string
+                type: object
+              interval:
+                pattern: ^([0-9]+(\.[0-9]+)?(ms|s|m|h))+$
+                type: string
+              kubeConfig:
+                properties:
+                  secretRef:
+                    properties:
+                      key:
+                        type: string
+                      name:
+                        type: string
+                    required:
+                    - name
+                    type: object
+                required:
+                - secretRef
+                type: object
+              maxHistory:
+                type: integer
+              persistentClient:
+                type: boolean
+              postRenderers:
+                items:
+                  properties:
+                    kustomize:
+                      properties:
+                        images:
+                          items:
+                            properties:
+                              digest:
+                                type: string
+                              name:
+                                type: string
+                              newName:
+                                type: string
+                              newTag:
+                                type: string
+                            required:
+                            - name
+                            type: object
+                          type: array
+                        patches:
+                          items:
+                            properties:
+                              patch:
+                                type: string
+                              target:
+                                properties:
+                                  annotationSelector:
+                                    type: string
+                                  group:
+                                    type: string
+                                  kind:
+                                    type: string
+                                  labelSelector:
+                                    type: string
+                                  name:
+                                    type: string
+                                  namespace:
+                                    type: string
+                                  version:
+                                    type: string
+                                type: object
+                            required:
+                            - patch
+                            type: object
+                          type: array
+                      type: object
+                  type: object
+                type: array
+              releaseName:
+                maxLength: 53
+                minLength: 1
+                type: string
+              rollback:
+                properties:
+                  cleanupOnFail:
+                    type: boolean
+                  disableHooks:
+                    type: boolean
+                  disableWait:
+                    type: boolean
+                  disableWaitForJobs:
+                    type: boolean
+                  force:
+                    type: boolean
+                  recreate:
+                    type: boolean
+                  timeout:
+                    pattern: ^([0-9]+(\.[0-9]+)?(ms|s|m|h))+$
+                    type: string
+                type: object
+              serviceAccountName:
+                maxLength: 253
+                minLength: 1
+                type: string
+              storageNamespace:
+                maxLength: 63
+                minLength: 1
+                type: string
+              suspend:
+                type: boolean
+              targetNamespace:
+                maxLength: 63
+                minLength: 1
+                type: string
+              test:
+                properties:
+                  enable:
+                    type: boolean
+                  filters:
+                    items:
+                      properties:
+                        exclude:
+                          type: boolean
+                        name:
+                          maxLength: 253
+                          minLength: 1
+                          type: string
+                      required:
+                      - name
+                      type: object
+                    type: array
+                  ignoreFailures:
+                    type: boolean
+                  timeout:
+                    pattern: ^([0-9]+(\.[0-9]+)?(ms|s|m|h))+$
+                    type: string
+                type: object
+              timeout:
+                pattern: ^([0-9]+(\.[0-9]+)?(ms|s|m|h))+$
+                type: string
+              uninstall:
+                properties:
+                  deletionPropagation:
+                    default: background
+                    enum:
+                    - background
+                    - foreground
+                    - orphan
+                    type: string
+                  disableHooks:
+                    type: boolean
+                  disableWait:
+                    type: boolean
+                  keepHistory:
+                    type: boolean
+                  timeout:
+                    pattern: ^([0-9]+(\.[0-9]+)?(ms|s|m|h))+$
+                    type: string
+                type: object
+              upgrade:
+                properties:
+                  cleanupOnFail:
+                    type: boolean
+                  crds:
+                    enum:
+                    - Skip
+                    - Create
+                    - CreateReplace
+                    type: string
+                  disableHooks:
+                    type: boolean
+                  disableOpenAPIValidation:
+                    type: boolean
+                  disableWait:
+                    type: boolean
+                  disableWaitForJobs:
+                    type: boolean
+                  force:
+                    type: boolean
+                  preserveValues:
+                    type: boolean
+                  remediation:
+                    properties:
+                      ignoreTestFailures:
+                        type: boolean
+                      remediateLastFailure:
+                        type: boolean
+                      retries:
+                        type: integer
+                      strategy:
+                        enum:
+                        - rollback
+                        - uninstall
+                        type: string
+                    type: object
+                  timeout:
+                    pattern: ^([0-9]+(\.[0-9]+)?(ms|s|m|h))+$
+                    type: string
+                type: object
+              values:
+                properties:
+                  clusterMetadata:
+                    properties:
+                      name:
+                        type: string
+                      uid:
+                        type: string
+                    required:
+                    - name
+                    - uid
+                    type: object
+                  distro:
+                    properties:
+                      openshift:
+                        type: boolean
+                      ubi:
+                        enum:
+                        - all
+                        - catalog
+                        - operator
+                        type: string
+                    required:
+                    - openshift
+                    - ubi
+                    type: object
+                  fullnameOverride:
+                    type: string
+                  gateway-dns:
+                    properties:
+                      enabled:
+                        type: boolean
+                      spec:
+                        properties:
+                          aws:
+                            properties:
+                              apiRetries:
+                                type: integer
+                              assumeRole:
+                                type: string
+                              batchChangeInterval:
+                                format: int64
+                                type: integer
+                              batchChangeSize:
+                                type: integer
+                              evaluateTargetHealth:
+                                type: boolean
+                              preferCNAME:
+                                type: boolean
+                              sdCreateTag:
+                                additionalProperties:
+                                  type: string
+                                type: object
+                              sdServiceCleanup:
+                                type: boolean
+                              secretRef:
+                                properties:
+                                  credentialKey:
+                                    type: string
+                                  name:
+                                    type: string
+                                required:
+                                - credentialKey
+                                - name
+                                type: object
+                              zoneCacheDuration:
+                                format: int64
+                                type: integer
+                              zoneTagFilter:
+                                items:
+                                  type: string
+                                type: array
+                              zoneType:
+                                type: string
+                            required:
+                            - sdCreateTag
+                            type: object
+                          azure:
+                            properties:
+                              maxRetriesCount:
+                                type: integer
+                              resourceGroup:
+                                type: string
+                              secretRef:
+                                properties:
+                                  credentialKey:
+                                    type: string
+                                  name:
+                                    type: string
+                                required:
+                                - credentialKey
+                                - name
+                                type: object
+                              subscriptionId:
+                                type: string
+                              userAssignedIdentityClientID:
+                                type: string
+                              zonesCacheDuration:
+                                format: int64
+                                type: integer
+                            required:
+                            - maxRetriesCount
+                            - zonesCacheDuration
+                            type: object
+                          cloudflare:
+                            properties:
+                              baseURL:
+                                type: string
+                              customHostnames:
+                                type: boolean
+                              customHostnamesCertificateAuthority:
+                                type: string
+                              customHostnamesMinTLSVersion:
+                                type: string
+                              proxied:
+                                type: boolean
+                              regionKey:
+                                type: string
+                              regionalServices:
+                                type: boolean
+                              secretRef:
+                                properties:
+                                  apiEmailKey:
+                                    type: string
+                                  apiKey:
+                                    type: string
+                                  apiTokenKey:
+                                    type: string
+                                  name:
+                                    type: string
+                                required:
+                                - name
+                                type: object
+                            type: object
+                          connectorSourceServer:
+                            type: string
+                          defaultTargets:
+                            items:
+                              type: string
+                            type: array
+                          domainFilter:
+                            items:
+                              type: string
+                            type: array
+                          excludeDomains:
+                            items:
+                              type: string
+                            type: array
+                          gatewayLabelFilter:
+                            type: string
+                          gatewayNamespace:
+                            type: string
+                          google:
+                            properties:
+                              batchChangeInterval:
+                                format: int64
+                                type: integer
+                              batchChangeSize:
+                                type: integer
+                              project:
+                                type: string
+                              secretRef:
+                                properties:
+                                  credentialKey:
+                                    type: string
+                                  name:
+                                    type: string
+                                required:
+                                - credentialKey
+                                - name
+                                type: object
+                              zoneVisibility:
+                                type: string
+                            type: object
+                          manageDNSRecordTypes:
+                            items:
+                              type: string
+                            type: array
+                          ocRouterName:
+                            type: string
+                          policy:
+                            enum:
+                            - sync
+                            - upsert-only
+                            - create-only
+                            type: string
+                          provider:
+                            enum:
+                            - aws
+                            - cloudflare
+                            - azure
+                            - google
+                            type: string
+                          registry:
+                            type: string
+                          requestTimeout:
+                            format: int64
+                            type: integer
+                          source:
+                            properties:
+                              ingress:
+                                properties:
+                                  annotationFilter:
+                                    type: string
+                                  combineFQDNAndAnnotation:
+                                    type: boolean
+                                  fqdnTemplate:
+                                    type: string
+                                  ignoreHostnameAnnotation:
+                                    type: boolean
+                                  ignoreIngressRulesSpec:
+                                    type: boolean
+                                  ignoreIngressTLSSpec:
+                                    type: boolean
+                                  labelFilter:
+                                    type: string
+                                  namespace:
+                                    type: string
+                                type: object
+                              node:
+                                properties:
+                                  annotationFilter:
+                                    type: string
+                                  fqdnTemplate:
+                                    type: string
+                                  labelFilter:
+                                    type: string
+                                type: object
+                              service:
+                                properties:
+                                  alwaysPublishNotReadyAddresses:
+                                    type: boolean
+                                  annotationFilter:
+                                    type: string
+                                  combineFQDNAndAnnotation:
+                                    type: boolean
+                                  compatibility:
+                                    type: string
+                                  fqdnTemplate:
+                                    type: string
+                                  ignoreHostnameAnnotation:
+                                    type: boolean
+                                  labelFilter:
+                                    type: string
+                                  namespace:
+                                    type: string
+                                  publishHostIP:
+                                    type: boolean
+                                  publishInternal:
+                                    type: boolean
+                                  serviceTypeFilter:
+                                    items:
+                                      type: string
+                                    type: array
+                                type: object
+                              type:
+                                properties:
+                                  group:
+                                    type: string
+                                  kind:
+                                    type: string
+                                  version:
+                                    type: string
+                                required:
+                                - group
+                                - kind
+                                - version
+                                type: object
+                            required:
+                            - type
+                            type: object
+                          txtOwnerID:
+                            type: string
+                          txtPrefix:
+                            type: string
+                          txtSuffix:
+                            type: string
+                          txtWildcardReplacement:
+                            type: string
+                          zoneIDFilter:
+                            items:
+                              type: string
+                            type: array
+                        required:
+                        - provider
+                        - source
+                        type: object
+                    required:
+                    - enabled
+                    type: object
+                  global:
+                    properties:
+                      distro:
+                        properties:
+                          openshift:
+                            type: boolean
+                          ubi:
+                            enum:
+                            - all
+                            - catalog
+                            - operator
+                            type: string
+                        required:
+                        - openshift
+                        - ubi
+                        type: object
+                      imagePullSecrets:
+                        items:
+                          type: string
+                        type: array
+                      license:
+                        type: string
+                      licenseSecretName:
+                        type: string
+                      registry:
+                        type: string
+                      registryFQDN:
+                        type: string
+                    required:
+                    - imagePullSecrets
+                    - license
+                    - licenseSecretName
+                    - registry
+                    - registryFQDN
+                    type: object
+                  infra:
+                    properties:
+                      dns:
+                        properties:
+                          auth:
+                            properties:
+                              azureDNS:
+                                properties:
+                                  environment:
+                                    type: string
+                                  hostedZoneName:
+                                    type: string
+                                  resourceGroupName:
+                                    type: string
+                                  servicePrincipalAppID:
+                                    type: string
+                                  servicePrincipalAppPassword:
+                                    type: string
+                                  subscriptionID:
+                                    type: string
+                                  tenantID:
+                                    type: string
+                                required:
+                                - hostedZoneName
+                                - resourceGroupName
+                                - servicePrincipalAppID
+                                - servicePrincipalAppPassword
+                                - subscriptionID
+                                - tenantID
+                                type: object
+                              cloudDNS:
+                                properties:
+                                  GOOGLE_PROJECT_ID:
+                                    type: string
+                                  GOOGLE_SERVICE_ACCOUNT_JSON_KEY:
+                                    type: string
+                                required:
+                                - GOOGLE_PROJECT_ID
+                                - GOOGLE_SERVICE_ACCOUNT_JSON_KEY
+                                type: object
+                              cloudflare:
+                                properties:
+                                  baseURL:
+                                    type: string
+                                  token:
+                                    type: string
+                                required:
+                                - token
+                                type: object
+                              route53:
+                                properties:
+                                  AWS_ACCESS_KEY_ID:
+                                    type: string
+                                  AWS_REGION:
+                                    type: string
+                                  AWS_SECRET_ACCESS_KEY:
+                                    type: string
+                                required:
+                                - AWS_ACCESS_KEY_ID
+                                - AWS_REGION
+                                - AWS_SECRET_ACCESS_KEY
+                                type: object
+                            type: object
+                          provider:
+                            enum:
+                            - none
+                            - external
+                            - cloudflare
+                            - route53
+                            - cloudDNS
+                            - azureDNS
+                            type: string
+                        required:
+                        - auth
+                        - provider
+                        type: object
+                      extraDNSNames:
+                        items:
+                          type: string
+                        type: array
+                      host:
+                        type: string
+                      hostType:
+                        enum:
+                        - domain
+                        - ip
+                        type: string
+                      tenantSpreadPolicy:
+                        enum:
+                        - single
+                        - multi
+                        type: string
+                      tls:
+                        properties:
+                          acme:
+                            properties:
+                              email:
+                                type: string
+                              gatewayName:
+                                type: string
+                              solver:
+                                enum:
+                                - Gateway
+                                - Ingress
+                                type: string
+                            required:
+                            - email
+                            - gatewayName
+                            - solver
+                            type: object
+                          ca:
+                            properties:
+                              cert:
+                                type: string
+                              key:
+                                type: string
+                            type: object
+                          certificate:
+                            properties:
+                              cert:
+                                type: string
+                              key:
+                                type: string
+                            type: object
+                          issuer:
+                            enum:
+                            - ca
+                            - letsencrypt
+                            - letsencrypt-staging
+                            - external
+                            type: string
+                          jks:
+                            properties:
+                              keystore:
+                                format: byte
+                                type: string
+                              password:
+                                type: string
+                              truststore:
+                                format: byte
+                                type: string
+                            required:
+                            - password
+                            type: object
+                        required:
+                        - issuer
+                        type: object
+                    required:
+                    - dns
+                    - host
+                    - hostType
+                    - tenantSpreadPolicy
+                    - tls
+                    type: object
+                  nameOverride:
+                    type: string
+                  vaultServer:
+                    properties:
+                      isolateTenants:
+                        type: boolean
+                      name:
+                        type: string
+                      persistence:
+                        properties:
+                          size:
+                            anyOf:
+                            - type: integer
+                            - type: string
+                            pattern: ^(\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))))?$
+                            x-kubernetes-int-or-string: true
+                          storageClassName:
+                            type: string
+                        required:
+                        - size
+                        - storageClassName
+                        type: object
+                      relay:
+                        properties:
+                          bootstrapTokenTTL:
+                            type: string
+                          clusterSet:
+                            type: string
+                          namespace:
+                            type: string
+                        required:
+                        - bootstrapTokenTTL
+                        - clusterSet
+                        - namespace
+                        type: object
+                      replicas:
+                        format: int32
+                        type: integer
+                      serviceType:
+                        type: string
+                      terminationPolicy:
+                        type: string
+                      tls:
+                        properties:
+                          caSecretName:
+                            type: string
+                        required:
+                        - caSecretName
+                        type: object
+                      unsealer:
+                        properties:
+                          secretShares:
+                            format: int32
+                            type: integer
+                          secretThreshold:
+                            format: int32
+                            type: integer
+                        required:
+                        - secretShares
+                        - secretThreshold
+                        type: object
+                      version:
+                        type: string
+                    required:
+                    - isolateTenants
+                    - name
+                    - persistence
+                    - relay
+                    - replicas
+                    - serviceType
+                    - terminationPolicy
+                    - tls
+                    - unsealer
+                    - version
+                    type: object
+                required:
+                - clusterMetadata
+                - fullnameOverride
+                - gateway-dns
+                - global
+                - infra
+                - nameOverride
+                type: object
+              valuesFrom:
+                items:
+                  properties:
+                    kind:
+                      enum:
+                      - Secret
+                      - ConfigMap
+                      type: string
+                    name:
+                      maxLength: 253
+                      minLength: 1
+                      type: string
+                    optional:
+                      type: boolean
+                    targetPath:
+                      maxLength: 250
+                      pattern: ^([a-zA-Z0-9_\-.\\\/]|\[[0-9]{1,5}\])+$
+                      type: string
+                    valuesKey:
+                      maxLength: 253
+                      pattern: ^[\-._a-zA-Z0-9]+$
+                      type: string
+                  required:
+                  - kind
+                  - name
+                  type: object
+                type: array
+            required:
+            - interval
+            type: object
+            x-kubernetes-validations:
+            - message: either chart or chartRef must be set
+              rule: (has(self.chart) && !has(self.chartRef)) || (!has(self.chart)
+                && has(self.chartRef))
+        type: object
       helmToolkitFluxcdIoHelmRelease_vault:
         properties:
           apiVersion:
