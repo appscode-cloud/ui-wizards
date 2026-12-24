@@ -37,97 +37,6 @@ export const useFunc = (model, { akp } = {}) => {
 
   /************* Backup Configuration *************/
 
-  function initScheduleBackupForEdit() {
-    const { stashAppscodeComBackupConfiguration, isBluePrint } = getBackupConfigsAndAnnotations(
-      getValue,
-      model,
-    )
-
-    initRepositoryChoiseForEdit()
-
-    if (stashAppscodeComBackupConfiguration || isBluePrint) return 'yes'
-    else return 'no'
-  }
-
-  function getBackupConfigsAndAnnotations(getValue, model) {
-    const stashAppscodeComBackupConfiguration = getValue(
-      model,
-      '/resources/stashAppscodeComBackupConfiguration',
-    )
-    const kubedbComMariaDBAnnotations =
-      getValue(model, '/resources/kubedbComMariaDB/metadata/annotations') || {}
-
-    const isBluePrint = Object.keys(kubedbComMariaDBAnnotations).some(
-      (k) =>
-        k === 'stash.appscode.com/backup-blueprint' ||
-        k === 'stash.appscode.com/schedule' ||
-        k.startsWith('params.stash.appscode.com/'),
-    )
-
-    return {
-      stashAppscodeComBackupConfiguration,
-      isBluePrint,
-    }
-  }
-
-  function onScheduleBackupChange() {
-    const scheduleBackup = getValue(discriminator, '/scheduleBackup')
-
-    if (scheduleBackup === 'no') {
-      // delete stashAppscodeComBackupConfiguration
-      commit('wizard/model$delete', '/resources/stashAppscodeComBackupConfiguration')
-      commit('wizard/model$delete', '/resources/stashAppscodeComRepository_repo')
-      // delete annotation from kubedbComMariaDB annotation
-      deleteKubeDbComMariaDbAnnotation(getValue, model, commit)
-    } else {
-      const { isBluePrint } = getBackupConfigsAndAnnotations(getValue, model)
-
-      // create stashAppscodeComBackupConfiguration and initialize it if not exists
-
-      const dbName = getValue(model, '/metadata/release/name')
-
-      if (
-        !valueExists(model, getValue, '/resources/stashAppscodeComBackupConfiguration') &&
-        !isBluePrint
-      ) {
-        commit('wizard/model$update', {
-          path: '/resources/stashAppscodeComBackupConfiguration',
-          value: stashAppscodeComBackupConfiguration,
-        })
-        commit('wizard/model$update', {
-          path: '/resources/stashAppscodeComBackupConfiguration/spec/target/ref/name',
-          value: dbName,
-          force: true,
-        })
-      }
-    }
-  }
-
-  function valueExists(value, getValue, path) {
-    const val = getValue(value, path)
-    if (val) return true
-    else return false
-  }
-
-  function deleteKubeDbComMariaDbAnnotation(getValue, model, commit) {
-    const annotations = getValue(model, '/resources/kubedbComMariaDB/metadata/annotations') || {}
-    const filteredKeyList =
-      Object.keys(annotations).filter(
-        (k) =>
-          k !== 'stash.appscode.com/backup-blueprint' &&
-          k !== 'stash.appscode.com/schedule' &&
-          !k.startsWith('params.stash.appscode.com/'),
-      ) || []
-    const filteredAnnotations = {}
-    filteredKeyList.forEach((k) => {
-      filteredAnnotations[k] = annotations[k]
-    })
-    commit('wizard/model$update', {
-      path: '/resources/kubedbComMariaDB/metadata/annotations',
-      value: filteredAnnotations,
-    })
-  }
-
   // backup form
   function showBackupForm() {
     const scheduleBackup = getValue(discriminator, '/scheduleBackup')
@@ -564,28 +473,11 @@ export const useFunc = (model, { akp } = {}) => {
     else return !!configName
   }
 
-  function showScheduleBackup() {
-    const operationQuery = storeGet('/route/params/actions') || ''
-    const isBackupOperation = operationQuery === 'edit-self-backupconfiguration' ? true : false
-    return !isBackupOperation
-  }
-
   function getDefaultSchedule(modelPath) {
     // watchDependency('discriminator#/config')
     const config = getValue(discriminator, '/config') // only for computed behaviour
     const session = getValue(model, modelPath)
     return session?.length ? session[0]?.scheduler.schedule : ''
-  }
-
-  function initRepositoryChoiseForEdit() {
-    const stashAppscodeComRepository_repo = getValue(
-      model,
-      '/resources/stashAppscodeComRepository_repo',
-    )
-    const repoInitialSelectionStatus = stashAppscodeComRepository_repo ? 'yes' : 'no'
-    setDiscriminatorValue('/repoInitialSelectionStatus', repoInitialSelectionStatus)
-
-    return repoInitialSelectionStatus
   }
 
   function onInputChangeSchedule(modelPath, discriminatorName) {
@@ -761,43 +653,6 @@ export const useFunc = (model, { akp } = {}) => {
       onLabelChange()
     } else {
       commit('wizard/model$delete', '/resources/monitoringCoreosComServiceMonitor')
-    }
-  }
-
-  async function getSecrets() {
-    const owner = storeGet('/route/params/user')
-    const cluster = storeGet('/route/params/cluster')
-    const namespace = getValue(model, '/metadata/release/namespace')
-    // watchDependency('model#/metadata/release/namespace')
-
-    try {
-      const resp = await akp.resources.list({
-        owner,
-        cluster,
-        group: 'core',
-        version: 'v1',
-        resource: 'secrets',
-        namespace,
-        filter: { items: { metadata: { name: null }, type: null } },
-      })
-
-      const secrets = resp?.items || []
-
-      const filteredSecrets = secrets.filter((item) => {
-        const validType = ['Opaque']
-        return validType.includes(item.type)
-      })
-
-      filteredSecrets.map((item) => {
-        const name = (item.metadata && item.metadata.name) || ''
-        item.text = name
-        item.value = name
-        return true
-      })
-      return filteredSecrets
-    } catch (e) {
-      console.log(e)
-      return []
     }
   }
 
@@ -1591,8 +1446,6 @@ export const useFunc = (model, { akp } = {}) => {
   }
 
   return {
-    initScheduleBackupForEdit,
-    onScheduleBackupChange,
     showBackupForm,
     initBackupData,
     isBackupDataLoadedTrue,
@@ -1611,12 +1464,8 @@ export const useFunc = (model, { akp } = {}) => {
     showPause,
     showConfigList,
     showSchedule,
-    showScheduleBackup,
     getDefaultSchedule,
     onInputChangeSchedule,
-    getBackupConfigsAndAnnotations,
-    deleteKubeDbComMariaDbAnnotation,
-    valueExists,
     setPausedValue,
 
     getDbDetails,

@@ -46,12 +46,6 @@ export const useFunc = (model, { akp } = {}) => {
     return JSON.parse(temp)
   }
 
-  function valueExists(value, getValue, path) {
-    const val = getValue(value, path)
-    if (val) return true
-    else return false
-  }
-
   function returnFalse() {
     return false
   }
@@ -89,113 +83,10 @@ export const useFunc = (model, { akp } = {}) => {
     },
   }
 
-  function getBackupConfigsAndAnnotations(getValue, model) {
-    const stashAppscodeComBackupConfiguration = getValue(
-      model,
-      '/resources/stashAppscodeComBackupConfiguration',
-    )
-    const kubedbComElasticsearchAnnotations =
-      getValue(model, '/resources/kubedbComElasticsearch/metadata/annotations') || {}
-
-    const isBluePrint = Object.keys(kubedbComElasticsearchAnnotations).some(
-      (k) =>
-        k === 'stash.appscode.com/backup-blueprint' ||
-        k === 'stash.appscode.com/schedule' ||
-        k.startsWith('params.stash.appscode.com/'),
-    )
-
-    return {
-      stashAppscodeComBackupConfiguration,
-      isBluePrint,
-    }
-  }
-
-  function deleteKubeDbComElasticsearchDbAnnotation(getValue, model, commit) {
-    const annotations =
-      getValue(model, '/resources/kubedbComElasticsearch/metadata/annotations') || {}
-    const filteredKeyList =
-      Object.keys(annotations).filter(
-        (k) =>
-          k !== 'stash.appscode.com/backup-blueprint' &&
-          k !== 'stash.appscode.com/schedule' &&
-          !k.startsWith('params.stash.appscode.com/'),
-      ) || []
-    const filteredAnnotations = {}
-    filteredKeyList.forEach((k) => {
-      filteredAnnotations[k] = annotations[k]
-    })
-    commit('wizard/model$update', {
-      path: '/resources/kubedbComElasticsearch/metadata/annotations',
-      value: filteredAnnotations,
-    })
-  }
-
-  function initScheduleBackupForEdit() {
-    const { stashAppscodeComBackupConfiguration, isBluePrint } = getBackupConfigsAndAnnotations(
-      getValue,
-      model,
-    )
-
-    initRepositoryChoiseForEdit()
-
-    if (stashAppscodeComBackupConfiguration || isBluePrint) return 'yes'
-    else return 'no'
-  }
-
-  function onScheduleBackupChange() {
-    const scheduleBackup = getValue(discriminator, '/scheduleBackup')
-
-    if (scheduleBackup === 'no') {
-      // delete stashAppscodeComBackupConfiguration
-      commit('wizard/model$delete', '/resources/stashAppscodeComBackupConfiguration')
-      commit('wizard/model$delete', '/resources/stashAppscodeComRepository_repo')
-      // delete annotation from kubedbComElasticsearch annotation
-      deleteKubeDbComElasticsearchDbAnnotation(getValue, model, commit)
-    } else {
-      const { isBluePrint } = getBackupConfigsAndAnnotations(getValue, model)
-
-      // create stashAppscodeComBackupConfiguration and initialize it if not exists
-
-      const dbName = getValue(model, '/metadata/release/name')
-
-      if (
-        !valueExists(model, getValue, '/resources/stashAppscodeComBackupConfiguration') &&
-        !isBluePrint
-      ) {
-        commit('wizard/model$update', {
-          path: '/resources/stashAppscodeComBackupConfiguration',
-          value: stashAppscodeComBackupConfiguration,
-        })
-        commit('wizard/model$update', {
-          path: '/resources/stashAppscodeComBackupConfiguration/spec/target/ref/name',
-          value: dbName,
-          force: true,
-        })
-      }
-    }
-  }
-
   function showBackupForm() {
     const scheduleBackup = getValue(discriminator, '/scheduleBackup')
     if (scheduleBackup === 'yes') return true
     else return false
-  }
-
-  function showScheduleBackup() {
-    const operationQuery = storeGet('/route/params/actions') || ''
-    const isBackupOperation = operationQuery === 'edit-self-backupconfiguration' ? true : false
-    return !isBackupOperation
-  }
-
-  function initRepositoryChoiseForEdit() {
-    const stashAppscodeComRepository_repo = getValue(
-      model,
-      '/resources/stashAppscodeComRepository_repo',
-    )
-    const repoInitialSelectionStatus = stashAppscodeComRepository_repo ? 'yes' : 'no'
-    setDiscriminatorValue('/repoInitialSelectionStatus', repoInitialSelectionStatus)
-
-    return repoInitialSelectionStatus
   }
 
   function getDefaultSchedule(modelPath) {
@@ -1526,10 +1417,7 @@ export const useFunc = (model, { akp } = {}) => {
     isValueExistInModel,
 
     // Backup & restore
-    initScheduleBackupForEdit,
-    onScheduleBackupChange,
     showBackupForm,
-    showScheduleBackup,
     getDefaultSchedule,
     onInputChangeSchedule,
 

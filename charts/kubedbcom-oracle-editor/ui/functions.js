@@ -36,93 +36,7 @@ export const useFunc = (model, { akp } = {}) => {
   setDiscriminatorValue('/allowedMachine-max', '')
   let showStoragememory = false
 
-  function onScheduleBackupChange() {
-    const scheduleBackup = getValue(discriminator, '/scheduleBackup')
-
-    if (scheduleBackup === 'no') {
-      // delete stashAppscodeComBackupConfiguration
-      commit('wizard/model$delete', '/resources/stashAppscodeComBackupConfiguration')
-      commit('wizard/model$delete', '/resources/stashAppscodeComRepository_repo')
-      // delete annotation from kubedbComOracle annotation
-      deleteKubeDbComOracleDbAnnotation(getValue, model, commit)
-    } else {
-      const { isBluePrint } = getBackupConfigsAndAnnotations(getValue, model)
-
-      // create stashAppscodeComBackupConfiguration and initialize it if not exists
-
-      const dbName = getValue(model, '/metadata/release/name')
-
-      if (
-        !valueExists(model, getValue, '/resources/stashAppscodeComBackupConfiguration') &&
-        !isBluePrint
-      ) {
-        commit('wizard/model$update', {
-          path: '/resources/stashAppscodeComBackupConfiguration',
-          value: stashAppscodeComBackupConfiguration,
-        })
-        commit('wizard/model$update', {
-          path: '/resources/stashAppscodeComBackupConfiguration/spec/target/ref/name',
-          value: dbName,
-          force: true,
-        })
-      }
-    }
-  }
-
-  function valueExists(value, getValue, path) {
-    const val = getValue(value, path)
-    if (val) return true
-    else return false
-  }
-
-  function getBackupConfigsAndAnnotations(getValue, model) {
-    const stashAppscodeComBackupConfiguration = getValue(
-      model,
-      '/resources/stashAppscodeComBackupConfiguration',
-    )
-    const kubedbComOracleAnnotations =
-      getValue(model, '/resources/kubedbComOracle/metadata/annotations') || {}
-
-    const isBluePrint = Object.keys(kubedbComOracleAnnotations).some(
-      (k) =>
-        k === 'stash.appscode.com/backup-blueprint' ||
-        k === 'stash.appscode.com/schedule' ||
-        k.startsWith('params.stash.appscode.com/'),
-    )
-
-    return {
-      stashAppscodeComBackupConfiguration,
-      isBluePrint,
-    }
-  }
-
-  function deleteKubeDbComOracleDbAnnotation(getValue, model, commit) {
-    const annotations = getValue(model, '/resources/kubedbComOracle/metadata/annotations') || {}
-    const filteredKeyList =
-      Object.keys(annotations).filter(
-        (k) =>
-          k !== 'stash.appscode.com/backup-blueprint' &&
-          k !== 'stash.appscode.com/schedule' &&
-          !k.startsWith('params.stash.appscode.com/'),
-      ) || []
-    const filteredAnnotations = {}
-    filteredKeyList.forEach((k) => {
-      filteredAnnotations[k] = annotations[k]
-    })
-    commit('wizard/model$update', {
-      path: '/resources/kubedbComOracle/metadata/annotations',
-      value: filteredAnnotations,
-    })
-  }
-
   // backup form
-  function showBackupForm() {
-    const scheduleBackup = getValue(discriminator, '/scheduleBackup')
-    // watchDependency('discriminator#/scheduleBackup')
-    if (scheduleBackup === 'yes') return true
-    else return false
-  }
-
   /*********** Compute Autoscaling ************/
 
   let autoscaleType = ''
@@ -196,18 +110,6 @@ export const useFunc = (model, { akp } = {}) => {
     const managers = storeGet('/cluster/clusterDefinition/result/clusterManagers')
     const found = managers.find((item) => item === 'Rancher')
     return !!found
-  }
-
-  function onNamespaceChange() {
-    const namespace = getValue(model, '/metadata/release/namespace')
-    const agent = getValue(model, '/resources/kubedbComOracle/spec/monitor/agent')
-    if (agent === 'prometheus.io') {
-      commit('wizard/model$update', {
-        path: '/resources/monitoringCoreosComServiceMonitor/spec/namespaceSelector/matchNames',
-        value: [namespace],
-        force: true,
-      })
-    }
   }
 
   async function getOracleDbs() {
@@ -1019,8 +921,6 @@ export const useFunc = (model, { akp } = {}) => {
   }
 
   return {
-    onScheduleBackupChange,
-    showBackupForm,
 
     isKubedb,
     isConsole,

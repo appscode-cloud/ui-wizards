@@ -99,18 +99,6 @@ export const useFunc = (model, { akp } = {}) => {
     return !!found
   }
 
-  function onNamespaceChange() {
-    const namespace = getValue(model, '/metadata/release/namespace')
-    const agent = getValue(model, '/resources/kubedbComQdrant/spec/monitor/agent')
-    if (agent === 'prometheus.io') {
-      commit('wizard/model$update', {
-        path: '/resources/monitoringCoreosComServiceMonitor/spec/namespaceSelector/matchNames',
-        value: [namespace],
-        force: true,
-      })
-    }
-  }
-
   async function getQdrantDbs() {
     // watchDependency('model#/resources/autoscalingKubedbComQdrantAutoscaler/metadata/namespace')
     const namespace = getValue(
