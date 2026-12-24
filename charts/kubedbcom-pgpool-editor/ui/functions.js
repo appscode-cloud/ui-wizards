@@ -209,19 +209,6 @@ export const useFunc = (model, { akp } = {}) => {
       commit('wizard/model$delete', '/resources/autoscalingKubedbComPgpoolAutoscaler/spec/compute')
   }
 
-  function onNamespaceChange() {
-    const namespace = getValue(
-      model,
-      '/resources/autoscalingKubedbComPgpoolAutoscaler/metadata/namespace',
-    )
-    if (!namespace) {
-      commit(
-        'wizard/model$delete',
-        '/resources/autoscalingKubedbComPgpoolAutoscaler/spec/databaseRef/name',
-      )
-    }
-  }
-
   async function fetchNodeTopology() {
     const owner = storeGet('/route/params/user') || ''
     const cluster = storeGet('/route/params/cluster') || ''

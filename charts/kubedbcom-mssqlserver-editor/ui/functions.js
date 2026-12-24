@@ -35,119 +35,6 @@ export const useFunc = (model, { akp } = {}) => {
   setDiscriminatorValue('/allowedMachine-min', '')
   setDiscriminatorValue('/allowedMachine-max', '')
 
-  function initScheduleBackupForEdit() {
-    const { stashAppscodeComBackupConfiguration, isBluePrint } = getBackupConfigsAndAnnotations(
-      getValue,
-      model,
-    )
-
-    initRepositoryChoiseForEdit()
-
-    if (stashAppscodeComBackupConfiguration || isBluePrint) return 'yes'
-    else return 'no'
-  }
-
-  function onScheduleBackupChange() {
-    const scheduleBackup = getValue(discriminator, '/scheduleBackup')
-
-    if (scheduleBackup === 'no') {
-      // delete stashAppscodeComBackupConfiguration
-      commit('wizard/model$delete', '/resources/stashAppscodeComBackupConfiguration')
-      commit('wizard/model$delete', '/resources/stashAppscodeComRepository_repo')
-      // delete annotation from kubedbComMSSQLServer annotation
-      deleteKubeDbComMSSQLServerDbAnnotation(getValue, model, commit)
-    } else {
-      const { isBluePrint } = getBackupConfigsAndAnnotations(getValue, model)
-
-      // create stashAppscodeComBackupConfiguration and initialize it if not exists
-
-      const dbName = getValue(model, '/metadata/release/name')
-
-      if (
-        !valueExists(model, getValue, '/resources/stashAppscodeComBackupConfiguration') &&
-        !isBluePrint
-      ) {
-        commit('wizard/model$update', {
-          path: '/resources/stashAppscodeComBackupConfiguration',
-          value: stashAppscodeComBackupConfiguration,
-        })
-        commit('wizard/model$update', {
-          path: '/resources/stashAppscodeComBackupConfiguration/spec/target/ref/name',
-          value: dbName,
-          force: true,
-        })
-      }
-    }
-  }
-
-  function valueExists(value, getValue, path) {
-    const val = getValue(value, path)
-    if (val) return true
-    else return false
-  }
-
-  function deleteKubeDbComMSSQLServerDbAnnotation(getValue, model, commit) {
-    const annotations =
-      getValue(model, '/resources/kubedbComMSSQLServer/metadata/annotations') || {}
-    const filteredKeyList =
-      Object.keys(annotations).filter(
-        (k) =>
-          k !== 'stash.appscode.com/backup-blueprint' &&
-          k !== 'stash.appscode.com/schedule' &&
-          !k.startsWith('params.stash.appscode.com/'),
-      ) || []
-    const filteredAnnotations = {}
-    filteredKeyList.forEach((k) => {
-      filteredAnnotations[k] = annotations[k]
-    })
-    commit('wizard/model$update', {
-      path: '/resources/kubedbComMSSQLServer/metadata/annotations',
-      value: filteredAnnotations,
-    })
-  }
-
-  function getBackupConfigsAndAnnotations(getValue, model) {
-    const stashAppscodeComBackupConfiguration = getValue(
-      model,
-      '/resources/stashAppscodeComBackupConfiguration',
-    )
-
-    const coreKubestashComBackupConfiguration = getValue(
-      model,
-      '/resources/coreKubestashComBackupConfiguration',
-    )
-    const kubeStashTarget = coreKubestashComBackupConfiguration?.spec?.target
-
-    const mongoDB = getValue(model, '/resources/kubedbComMSSQLServer')
-    const mongoDbKind = mongoDB?.apiVersion?.split('/')?.at(0)
-
-    let isKubeStash = false
-    if (
-      mongoDB?.kind === kubeStashTarget?.kind &&
-      mongoDB?.metadata?.name === kubeStashTarget?.name &&
-      mongoDB?.metadata?.namespace === kubeStashTarget?.namespace &&
-      mongoDbKind === kubeStashTarget?.apiGroup
-    ) {
-      isKubeStash = true
-    }
-
-    const kubedbComMSSQLServerAnnotations =
-      getValue(model, '/resources/kubedbComMSSQLServer/metadata/annotations') || {}
-
-    const isBluePrint = Object.keys(kubedbComMSSQLServerAnnotations).some(
-      (k) =>
-        k === 'stash.appscode.com/backup-blueprint' ||
-        k === 'stash.appscode.com/schedule' ||
-        k.startsWith('params.stash.appscode.com/'),
-    )
-
-    return {
-      stashAppscodeComBackupConfiguration,
-      isBluePrint,
-      isKubeStash,
-    }
-  }
-
   // backup form
   function showBackupForm() {
     const scheduleBackup = getValue(discriminator, '/scheduleBackup')
@@ -598,28 +485,11 @@ export const useFunc = (model, { akp } = {}) => {
     else return !!configName
   }
 
-  function showScheduleBackup() {
-    const operationQuery = storeGet('/route/params/actions') || ''
-    const isBackupOperation = operationQuery === 'edit-self-backupconfiguration' ? true : false
-    return !isBackupOperation
-  }
-
   function getDefaultSchedule(modelPath) {
     // watchDependency('discriminator#/config')
     const config = getValue(discriminator, '/config') // only for computed behaviour
     const session = getValue(model, modelPath)
     return session?.length ? session[0]?.scheduler.schedule : ''
-  }
-
-  function initRepositoryChoiseForEdit() {
-    const stashAppscodeComRepository_repo = getValue(
-      model,
-      '/resources/stashAppscodeComRepository_repo',
-    )
-    const repoInitialSelectionStatus = stashAppscodeComRepository_repo ? 'yes' : 'no'
-    setDiscriminatorValue('/repoInitialSelectionStatus', repoInitialSelectionStatus)
-
-    return repoInitialSelectionStatus
   }
 
   function onInputChangeSchedule(modelPath, discriminatorName) {
@@ -631,38 +501,6 @@ export const useFunc = (model, { akp } = {}) => {
         path: modelPath,
         value: session,
       })
-    }
-  }
-
-  function addOrRemoveBinding() {
-    const value = getValue(discriminator, `/binding`)
-    const dbName = getValue(model, '/metadata/release/name')
-    const dbNamespace = getValue(model, '/metadata/release/namespace')
-    const labels = getValue(model, '/resources/kubedbComMSSQLServer/metadata/labels')
-    const bindingValues = {
-      apiVersion: 'catalog.appscode.com/v1alpha1',
-      kind: 'MSSQLServerBinding',
-      metadata: {
-        labels,
-        name: dbName,
-        namespace: dbNamespace,
-      },
-      spec: {
-        sourceRef: {
-          name: dbName,
-          namespace: dbNamespace,
-        },
-      },
-    }
-
-    if (value) {
-      commit('wizard/model$update', {
-        path: '/resources/catalogAppscodeComMSSQLServerBinding',
-        value: bindingValues,
-        force: true,
-      })
-    } else {
-      commit('wizard/model$delete', '/resources/catalogAppscodeComMSSQLServerBinding')
     }
   }
 
@@ -683,41 +521,6 @@ export const useFunc = (model, { akp } = {}) => {
   let autoscaleType = ''
   let dbDetails = {}
   let instance = ''
-
-  function isConsole() {
-    const isKube = isKubedb()
-
-    if (isKube) {
-      const dbName = storeGet('/route/params/name') || ''
-      commit('wizard/model$update', {
-        path: '/resources/autoscalingKubedbComMSSQLServerAutoscaler/spec/databaseRef/name',
-        value: dbName,
-        force: true,
-      })
-      const operation = storeGet('/route/params/actions') || ''
-      if (operation.length) {
-        const splitOp = operation.split('-')
-        if (splitOp.length > 2) autoscaleType = splitOp[2]
-      }
-      const date = Math.floor(Date.now() / 1000)
-      const modifiedName = `${dbName}-${date}-autoscaling-${autoscaleType}`
-      commit('wizard/model$update', {
-        path: '/resources/autoscalingKubedbComMSSQLServerAutoscaler/metadata/name',
-        value: modifiedName,
-        force: true,
-      })
-      const namespace = storeGet('/route/query/namespace') || ''
-      if (namespace) {
-        commit('wizard/model$update', {
-          path: '/resources/autoscalingKubedbComMSSQLServerAutoscaler/metadata/namespace',
-          value: namespace,
-          force: true,
-        })
-      }
-    }
-
-    return !isKube
-  }
 
   function isKubedb() {
     return !!storeGet('/route/params/actions')
@@ -784,66 +587,6 @@ export const useFunc = (model, { akp } = {}) => {
     })
   }
 
-  async function getNamespaces() {
-    const owner = storeGet('/route/params/user')
-    const cluster = storeGet('/route/params/cluster')
-
-    const resp = await akp.resources.list({
-      owner,
-      cluster,
-      group: 'core',
-      version: 'v1',
-      resource: 'namespaces',
-      filter: { items: { metadata: { name: null } } },
-    })
-
-    const resources = resp?.items || []
-
-    return resources.map((item) => {
-      const name = (item.metadata && item.metadata.name) || ''
-      return {
-        text: name,
-        value: name,
-      }
-    })
-  }
-
-  async function getDbs() {
-    // watchDependency('model#/resources/autoscalingKubedbComMSSQLServerAutoscaler/metadata/namespace')
-    const namespace = getValue(
-      model,
-      '/resources/autoscalingKubedbComMSSQLServerAutoscaler/metadata/namespace',
-    )
-    const owner = storeGet('/route/params/user')
-    const cluster = storeGet('/route/params/cluster')
-
-    const resp = await akp.resources.list({
-      owner,
-      cluster,
-      group: 'kubedb.com',
-      version: 'v1alpha2',
-      resource: 'mssqlservers',
-      namespace,
-      filter: { items: { metadata: { name: null } } },
-    })
-
-    const resources = resp?.items || []
-
-    return resources.map((item) => {
-      const name = (item.metadata && item.metadata.name) || ''
-      return {
-        text: name,
-        value: name,
-      }
-    })
-  }
-
-  function isRancherManaged() {
-    const managers = storeGet('/cluster/clusterDefinition/result/clusterManagers')
-    const found = managers.find((item) => item === 'Rancher')
-    return !!found
-  }
-
   // function onNamespaceChange() {
   //   const namespace = getValue(model, '/metadata/release/namespace')
   //   const agent = getValue(model, '/resources/kubedbComMSSQLServer/spec/monitor/agent')
@@ -855,37 +598,6 @@ export const useFunc = (model, { akp } = {}) => {
   //     })
   //   }
   // }
-
-  function initMetadata() {
-    const dbName =
-      getValue(
-        model,
-        '/resources/autoscalingKubedbComMSSQLServerAutoscaler/spec/databaseRef/name',
-      ) || ''
-    const type = getValue(discriminator, '/autoscalingType') || ''
-    const date = Math.floor(Date.now() / 1000)
-    const resource = storeGet('/route/params/resource')
-    const scalingName = dbName ? dbName : resource
-    const modifiedName = `${scalingName}-${date}-autoscaling-${type ? type : ''}`
-    if (modifiedName)
-      commit('wizard/model$update', {
-        path: '/resources/autoscalingKubedbComMSSQLServerAutoscaler/metadata/name',
-        value: modifiedName,
-        force: true,
-      })
-
-    // delete the other type object from model
-    if (type === 'compute')
-      commit(
-        'wizard/model$delete',
-        '/resources/autoscalingKubedbComMSSQLServerAutoscaler/spec/storage',
-      )
-    if (type === 'storage')
-      commit(
-        'wizard/model$delete',
-        '/resources/autoscalingKubedbComMSSQLServerAutoscaler/spec/compute',
-      )
-  }
 
   async function fetchTopologyMachines() {
     const instance = hasAnnotations()
@@ -1663,8 +1375,6 @@ export const useFunc = (model, { akp } = {}) => {
   }
 
   return {
-    initScheduleBackupForEdit,
-    onScheduleBackupChange,
     showBackupForm,
     initBackupData,
     isBackupDataLoadedTrue,
@@ -1683,19 +1393,13 @@ export const useFunc = (model, { akp } = {}) => {
     showPause,
     showConfigList,
     showSchedule,
-    showScheduleBackup,
     getDefaultSchedule,
     onInputChangeSchedule,
     setPausedValue,
 
-    isConsole,
     isKubedb,
     getDbDetails,
-    getNamespaces,
-    getDbs,
-    isRancherManaged,
     onNamespaceChange,
-    initMetadata,
     fetchTopologyMachines,
     setAllowedMachine,
     getMachines,

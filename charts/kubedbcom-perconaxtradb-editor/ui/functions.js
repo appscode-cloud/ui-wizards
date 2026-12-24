@@ -170,19 +170,6 @@ export const useFunc = (model, { akp } = {}) => {
   //   }
   // }
 
-  function onNamespaceChange() {
-    const namespace = getValue(
-      model,
-      '/resources/autoscalingKubedbComPerconaXtraDBAutoscaler/metadata/namespace',
-    )
-    if (!namespace) {
-      commit(
-        'wizard/model$delete',
-        '/resources/autoscalingKubedbComPerconaXtraDBAutoscaler/spec/databaseRef/name',
-      )
-    }
-  }
-
   async function getDbs() {
     // watchDependency('model#/resources/autoscalingKubedbComPerconaXtraDBAutoscaler/metadata/namespace')
     const namespace = getValue(

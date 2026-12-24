@@ -379,60 +379,6 @@ export const useFunc = (model, { akp } = {}) => {
     return 'IfReady'
   }
 
-  async function getResources(group, version, resource) {
-    const owner = storeGet('/route/params/user')
-    const cluster = storeGet('/route/params/cluster')
-
-    try {
-      const resp = await akp.resources.list({
-        owner,
-        cluster,
-        group,
-        version,
-        resource,
-        filter: { items: { metadata: { name: null } } },
-      })
-
-      const resources = resp?.items || []
-
-      resources.map((item) => {
-        const name = (item.metadata && item.metadata.name) || ''
-        item.text = name
-        item.value = name
-        return true
-      })
-      return resources
-    } catch (e) {
-      console.log(e)
-      return []
-    }
-  }
-
-  async function getNamespacedResourceList(storeGet, { namespace, group, version, resource }) {
-    const owner = storeGet('/route/params/user')
-    const cluster = storeGet('/route/params/cluster')
-
-    let ans = []
-    try {
-      const resp = await akp.resources.list({
-        owner,
-        cluster,
-        group,
-        version,
-        resource,
-        namespace,
-        filter: { items: { metadata: { name: null }, type: null } },
-      })
-
-      const items = resp?.items || []
-      ans = items
-    } catch (e) {
-      console.log(e)
-    }
-
-    return ans
-  }
-
   function onNamespaceChange() {
     const namespace = getValue(
       model,
@@ -451,74 +397,6 @@ export const useFunc = (model, { akp } = {}) => {
   //   const valueFrom = getValue(discriminator, '/valueFromType')
   //   return valueFrom === value
   // }
-
-  async function resourceNames(group, version, resource) {
-    const namespace = getValue(model, '/metadata/release/namespace')
-    // watchDependency('model#/metadata/release/namespace')
-
-    let resources = await getNamespacedResourceList(storeGet, {
-      namespace,
-      group,
-      version,
-      resource,
-    })
-
-    if (resource === 'secrets') {
-      resources = resources.filter((item) => {
-        const validType = ['Opaque']
-        return validType.includes(item.type)
-      })
-    }
-
-    return resources.map((resource) => {
-      const name = (resource.metadata && resource.metadata.name) || ''
-      return {
-        text: name,
-        value: name,
-      }
-    })
-  }
-
-  async function getSecrets() {
-    const owner = storeGet('/route/params/user')
-    const cluster = storeGet('/route/params/cluster')
-    const namespace = getValue(model, '/metadata/release/namespace')
-    // watchDependency('model#/metadata/release/namespace')
-
-    try {
-      const resp = await akp.resources.list({
-        owner,
-        cluster,
-        group: 'core',
-        version: 'v1',
-        resource: 'secrets',
-        namespace,
-        filter: { items: { metadata: { name: null }, type: null } },
-      })
-
-      const secrets = resp?.items || []
-
-      const filteredSecrets = secrets.filter((item) => {
-        const validType = ['Opaque']
-        return validType.includes(item.type)
-      })
-
-      filteredSecrets.map((item) => {
-        const name = (item.metadata && item.metadata.name) || ''
-        item.text = name
-        item.value = name
-        return true
-      })
-      return filteredSecrets
-    } catch (e) {
-      console.log(e)
-      return []
-    }
-  }
-
-  function returnFalse() {
-    return false
-  }
 
   function handleUnit(path, type = 'bound') {
     let value = getValue(model, `/resources/${path}`)
@@ -622,12 +500,7 @@ export const useFunc = (model, { akp } = {}) => {
     showOpsRequestOptions,
     setApplyToIfReady,
     handleUnit,
-    getResources,
     onNamespaceChange,
-    resourceNames,
-    getSecrets,
-    getNamespacedResourceList,
-    returnFalse,
     setValueFromDbDetails,
     showStorageMemoryOption,
     isBindingAlreadyOn,

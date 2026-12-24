@@ -148,18 +148,6 @@ export const useFunc = (model, { akp } = {}) => {
     return !!found
   }
 
-  function onNamespaceChange() {
-    const namespace = getValue(
-      model,
-      '/resources/autoscalingKubedbComMemcachedAutoscaler/metadata/namespace',
-    )
-    if (!namespace) {
-      commit(
-        'wizard/model$delete',
-        '/resources/autoscalingKubedbComMemcachedAutoscaler/spec/databaseRef/name',
-      )
-    }
-  }
   async function getDbs() {
     // watchDependency('model#/resources/autoscalingKubedbComMemcachedAutoscaler/metadata/namespace')
     const namespace = getValue(
@@ -243,16 +231,6 @@ export const useFunc = (model, { akp } = {}) => {
         return []
       }
     }
-  }
-
-  function hasAnnotations() {
-    const annotations = getValue(
-      model,
-      '/resources/autoscalingKubedbComMemcachedAutoscaler/metadata/annotations',
-    )
-    const instance = annotations['kubernetes.io/instance-type']
-
-    return !!instance
   }
 
   function setAllowedMachine(minmax) {
