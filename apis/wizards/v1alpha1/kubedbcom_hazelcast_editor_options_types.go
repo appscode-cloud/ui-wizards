@@ -53,7 +53,7 @@ type KubedbcomHazelcastEditorOptionsSpecSpec struct {
 	LicenseSecret  LicenseSecret  `json:"licenseSecret"`
 	AuthSecret     AuthSecret     `json:"authSecret"`
 	DeletionPolicy DeletionPolicy `json:"deletionPolicy"`
-	Configuration  string         `json:"configuration"`
+	Configuration  Configuration  `json:"configuration"`
 	// +optional
 	ServiceTemplates []HazelcastServiceTemplate `json:"serviceTemplates"`
 	Admin            AdminOptions               `json:"admin"`

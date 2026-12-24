@@ -55,7 +55,7 @@ type KubedbcomPgpoolEditorOptionsSpecSpec struct {
 	DeletionPolicy DeletionPolicy    `json:"deletionPolicy"`
 	// +optional
 	Init          InitScriptOnly `json:"init"`
-	Configuration string         `json:"configuration"`
+	Configuration Configuration  `json:"configuration"`
 	// +optional
 	ServiceTemplates []PgpoolServiceTemplate `json:"serviceTemplates"`
 	Admin            AdminOptions            `json:"admin"`
