@@ -1468,6 +1468,10 @@ export const useFunc = (model, { akp } = {}) => {
     return retValue
   }
 
+  function isClientAuthModeCert() {
+    return getValue(model, '/spec/tls/clientAuthMode') === 'cert'
+  }
+
   function initIssuerRefApiGroup() {
     const kind = getValue(model, '/spec/tls/issuerRef/kind')
     // watchDependency('model#/spec/tls/issuerRef/kind')
@@ -1861,6 +1865,7 @@ export const useFunc = (model, { akp } = {}) => {
     getDbTls,
     setSSLMode,
     setClientAuthMode,
+    isClientAuthModeCert,
     getDbType,
     initNamespace,
     initDatabaseRef,
