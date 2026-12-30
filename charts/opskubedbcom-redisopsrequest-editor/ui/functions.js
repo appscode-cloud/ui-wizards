@@ -308,7 +308,7 @@ const machineList = [
 let allowScaling = false
 let storageClassName = ''
 let machinesFromPreset = []
-const configSecretKeys = ['kubedb-user.conf']
+const configSecretKeys = ['redis.conf']
 
 export const useFunc = (model, { akp } = {}) => {
   const route = store.state?.route
