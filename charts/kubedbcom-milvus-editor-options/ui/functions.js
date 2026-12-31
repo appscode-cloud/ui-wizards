@@ -89,11 +89,11 @@ const machines = {
     resources: {
       requests: {
         cpu: '1',
-        memory: '2Gi',
+        memory: '4Gi',
       },
       limits: {
         cpu: '2',
-        memory: '4Gi',
+        memory: '8Gi',
       },
     },
   },
@@ -101,11 +101,11 @@ const machines = {
     resources: {
       requests: {
         cpu: '2',
-        memory: '4Gi',
+        memory: '8Gi',
       },
       limits: {
         cpu: '4',
-        memory: '8Gi',
+        memory: '16Gi',
       },
     },
   },
@@ -113,11 +113,11 @@ const machines = {
     resources: {
       requests: {
         cpu: '4',
-        memory: '8Gi',
+        memory: '16Gi',
       },
       limits: {
         cpu: '8',
-        memory: '16Gi',
+        memory: '32Gi',
       },
     },
   },
@@ -125,11 +125,11 @@ const machines = {
     resources: {
       requests: {
         cpu: '8',
-        memory: '16Gi',
+        memory: '32Gi',
       },
       limits: {
         cpu: '16',
-        memory: '32Gi',
+        memory: '64Gi',
       },
     },
   },
@@ -137,11 +137,11 @@ const machines = {
     resources: {
       requests: {
         cpu: '16',
-        memory: '32Gi',
+        memory: '64Gi',
       },
       limits: {
         cpu: '32',
-        memory: '64Gi',
+        memory: '128Gi',
       },
     },
   },
@@ -149,11 +149,11 @@ const machines = {
     resources: {
       requests: {
         cpu: '24',
-        memory: '48Gi',
+        memory: '96Gi',
       },
       limits: {
         cpu: '48',
-        memory: '96Gi',
+        memory: '192Gi',
       },
     },
   },
@@ -161,11 +161,11 @@ const machines = {
     resources: {
       requests: {
         cpu: '32',
-        memory: '64Gi',
+        memory: '128Gi',
       },
       limits: {
         cpu: '64',
-        memory: '128Gi',
+        memory: '256Gi',
       },
     },
   },
@@ -173,11 +173,11 @@ const machines = {
     resources: {
       requests: {
         cpu: '48',
-        memory: '96Gi',
+        memory: '192Gi',
       },
       limits: {
         cpu: '96',
-        memory: '192Gi',
+        memory: '384Gi',
       },
     },
   },
@@ -185,11 +185,11 @@ const machines = {
     resources: {
       requests: {
         cpu: '1',
-        memory: '4Gi',
+        memory: '8Gi',
       },
       limits: {
         cpu: '2',
-        memory: '8Gi',
+        memory: '16Gi',
       },
     },
   },
@@ -197,11 +197,11 @@ const machines = {
     resources: {
       requests: {
         cpu: '2',
-        memory: '8Gi',
+        memory: '16Gi',
       },
       limits: {
         cpu: '4',
-        memory: '16Gi',
+        memory: '32Gi',
       },
     },
   },
@@ -209,11 +209,11 @@ const machines = {
     resources: {
       requests: {
         cpu: '4',
-        memory: '16Gi',
+        memory: '32Gi',
       },
       limits: {
         cpu: '8',
-        memory: '32Gi',
+        memory: '64Gi',
       },
     },
   },
@@ -221,11 +221,11 @@ const machines = {
     resources: {
       requests: {
         cpu: '8',
-        memory: '32Gi',
+        memory: '96Gi',
       },
       limits: {
         cpu: '16',
-        memory: '64Gi',
+        memory: '192Gi',
       },
     },
   },
@@ -233,11 +233,11 @@ const machines = {
     resources: {
       requests: {
         cpu: '16',
-        memory: '64Gi',
+        memory: '128Gi',
       },
       limits: {
         cpu: '32',
-        memory: '128Gi',
+        memory: '256Gi',
       },
     },
   },
@@ -245,11 +245,11 @@ const machines = {
     resources: {
       requests: {
         cpu: '24',
-        memory: '96Gi',
+        memory: '192Gi',
       },
       limits: {
         cpu: '48',
-        memory: '192Gi',
+        memory: '384Gi',
       },
     },
   },
@@ -384,6 +384,21 @@ export const useFunc = (model, { akp } = {}) => {
     return []
   }
 
+  function getMachineResources(machine) {
+    const available = getValue(model, '/spec/admin/machineProfiles/available')
+    if (!available.length) return machines[machine]?.resources
+
+    const machinesFromPreset = getValue(model, '/spec/admin/machineProfiles/machines')
+    const limits = machinesFromPreset.find((val) => val.id === machine)?.limits
+    return limits && { requests: limits, limits }
+  }
+
+  // The chart sets no CPU limit for the built-in profiles, so only the memory limit is shown.
+  function getMachineSubText({ requests, limits }) {
+    const memoryLimit = requests.memory === limits.memory ? '' : ` (limit ${limits.memory})`
+    return `CPU: ${requests.cpu}, Memory: ${requests.memory}${memoryLimit}`
+  }
+
   let array = []
   function getMachineListForOptions() {
     const machinesFromPreset = getValue(model, '/spec/admin/machineProfiles/machines')
@@ -397,7 +412,7 @@ export const useFunc = (model, { akp } = {}) => {
             text = ''
           const machineData = machinesFromPreset.find((val) => val.id === machine)
           if (machineData) {
-            subText = `CPU: ${machineData.limits.cpu}, Memory: ${machineData.limits.memory}`
+            subText = getMachineSubText(getMachineResources(machine))
             text = machineData.name ? machineData.name : machineData.id
           }
           return { text, subText, value: machine }
@@ -407,7 +422,7 @@ export const useFunc = (model, { akp } = {}) => {
       array = machineList
         .map((machine) => {
           if (machine === 'custom') return { text: machine, value: machine }
-          const subText = `CPU: ${machines[machine].resources.limits.cpu}, Memory: ${machines[machine].resources.limits.memory}`
+          const subText = getMachineSubText(getMachineResources(machine))
           const text = machine
           return { text, subText, value: machine }
         })
@@ -428,52 +443,23 @@ export const useFunc = (model, { akp } = {}) => {
       : `/spec/podResources/resources/requests/${resource}`
 
     const resourceValue = getValue(model, comparePath)
-    const machinesFromPreset = getValue(model, '/spec/admin/machineProfiles/machines')
-    const available = getValue(model, '/spec/admin/machineProfiles/available')
+    const resources =
+      selectedMachine === 'custom'
+        ? { requests: { [resource]: resourceValue }, limits: { [resource]: resourceValue } }
+        : getMachineResources(selectedMachine)
+    const request = resources ? resources.requests[resource] : ''
 
-    let cpu = '',
-      memory = ''
-    if (available.length && selectedMachine !== 'custom') {
-      const machineData = machinesFromPreset.find((val) => val.id === selectedMachine)
-      if (machineData) {
-        cpu = machineData.limits.cpu
-        memory = machineData.limits.memory
-      }
-    } else {
-      if (selectedMachine === 'custom') {
-        cpu = resourceValue
-        memory = resourceValue
-      } else {
-        cpu = machines[selectedMachine].resources.limits.cpu
-        memory = machines[selectedMachine].resources.limits.memory
-      }
-    }
-
-    if (resource === 'memory') {
-      commit('wizard/model$update', {
-        path: reqCommitPath,
-        value: memory,
-        force: true,
-      })
-      commit('wizard/model$update', {
-        path: comparePath,
-        value: memory,
-        force: true,
-      })
-      return memory
-    } else {
-      commit('wizard/model$update', {
-        path: reqCommitPath,
-        value: cpu,
-        force: true,
-      })
-      commit('wizard/model$update', {
-        path: comparePath,
-        value: cpu,
-        force: true,
-      })
-      return cpu
-    }
+    commit('wizard/model$update', {
+      path: reqCommitPath,
+      value: resources ? resources.limits[resource] : '',
+      force: true,
+    })
+    commit('wizard/model$update', {
+      path: comparePath,
+      value: request,
+      force: true,
+    })
+    return request
   }
 
   function setRequests(resource, type) {
@@ -488,44 +474,26 @@ export const useFunc = (model, { akp } = {}) => {
     const fullpath = type ? `/spec/${type}/podResources/machine` : `/spec/podResources/machine`
     const modelPathValue = getValue(model, fullpath)
 
+    const isProfile = modelPathValue && modelPathValue !== 'custom'
+    const resources = isProfile ? getMachineResources(modelPathValue) : undefined
+    const limit = resources ? resources.limits[resource] : ''
+
     commit('wizard/model$update', {
       path: commitPath,
-      value: val,
+      value: isProfile ? limit : val,
       force: true,
     })
 
     if (!modelPathValue) return
-    if (modelPathValue === 'custom') return val
+    if (!isProfile) return val
 
-    let commitCpuMemory, ModelPathValue
-    if (resource && type) {
-      const fullPath = `/spec/${type}/podResources/machine`
-      ModelPathValue = getValue(model, fullPath)
-      commitCpuMemory = `spec/${type}/podResources/resources/requests/${resource}`
-    } else {
-      const fullPath = `/spec/podResources/machine`
-      ModelPathValue = getValue(model, fullPath)
-      commitCpuMemory = `spec/podResources/resources/requests/${resource}`
-    }
-    let cpuMemoryValue
-    array.forEach((item) => {
-      if (item.value === ModelPathValue) {
-        const subText = item.subText || ''
-        if (resource === 'cpu') {
-          const cpuMatch = subText.match(/CPU:\s*([^,]+)/)
-          cpuMemoryValue = cpuMatch ? cpuMatch[1].trim() : ''
-        } else if (resource === 'memory') {
-          const memoryMatch = subText.match(/Memory:\s*(.+)/)
-          cpuMemoryValue = memoryMatch ? memoryMatch[1].trim() : ''
-        }
-      }
-    })
+    const request = resources ? resources.requests[resource] : ''
     commit('wizard/model$update', {
-      path: commitCpuMemory,
-      value: cpuMemoryValue,
+      path: modelPath,
+      value: request,
       force: true,
     })
-    return cpuMemoryValue
+    return request
   }
 
   function setMachineToCustom() {
