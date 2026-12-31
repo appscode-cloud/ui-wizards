@@ -305,7 +305,7 @@ const machineList = [
   'db.r.24xlarge',
 ]
 
-const configSecretKeys = ['kubedb-user.conf']
+const configSecretKeys = ['pgpool.conf']
 let machinesFromPreset = []
 let secretArray = []
 
