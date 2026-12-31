@@ -308,7 +308,6 @@ const machineList = [
 let allowScaling = false
 let storageClassName = ''
 let machinesFromPreset = []
-const configSecretKeys = ['redis.conf']
 
 export const useFunc = (model, { akp } = {}) => {
   const route = store.state?.route
@@ -320,6 +319,11 @@ export const useFunc = (model, { akp } = {}) => {
   )
 
   showAndInitOpsRequestType()
+
+  function getConfigSecretKeys() {
+    const version = getValue(discriminator, '/dbDetails/spec/version') || ''
+    return [version.startsWith('valkey') ? 'valkey.conf' : 'redis.conf']
+  }
 
   function isTlsEnabled(type) {
     const selectedOpsType = getValue(discriminator, '/tlsOperation')
@@ -1300,7 +1304,7 @@ export const useFunc = (model, { akp } = {}) => {
         })
       })
     }
-    configSecretKeys.forEach((key) => {
+    getConfigSecretKeys().forEach((key) => {
       if (!configObj.find((item) => item.name === key)) {
         configObj.push({ name: key, content: '' })
       }
@@ -1423,7 +1427,7 @@ export const useFunc = (model, { akp } = {}) => {
     const secretData = getValue(discriminator, 'createSecret/data') || []
     const selfSecrets = secretData.map((item) => item.key)
 
-    const remainingSecrets = configSecretKeys.filter((item) => !selfSecrets.includes(item))
+    const remainingSecrets = getConfigSecretKeys().filter((item) => !selfSecrets.includes(item))
 
     const selfKey = getValue(discriminator, `createSecret/data/${index}/key`)
     if (selfKey) {
