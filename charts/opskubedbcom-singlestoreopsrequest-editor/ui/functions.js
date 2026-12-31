@@ -935,18 +935,40 @@ export const useFunc = (model, { akp } = {}) => {
   // // machine profile stuffs
   // let machinesFromPreset = []
 
+  // The limits are set only when they differ from the requests.
+  function getMachineValue(machine, { requests = {}, limits = {} } = {}) {
+    const value = { machine, cpu: requests.cpu, memory: requests.memory }
+    if (limits.cpu && limits.cpu !== requests.cpu) value.cpuLimit = limits.cpu
+    if (limits.memory && limits.memory !== requests.memory) value.memoryLimit = limits.memory
+    return value
+  }
+
+  function getMachineSubText({ cpu, memory, cpuLimit, memoryLimit }) {
+    const cpuText = cpuLimit ? `${cpu} (limit ${cpuLimit})` : cpu
+    const memoryText = memoryLimit ? `${memory} (limit ${memoryLimit})` : memory
+    return `CPU: ${cpuText}, Memory: ${memoryText}`
+  }
+
+  // A custom machine gets limits equal to its requests, so only its requests are compared.
+  function isCurrentMachine(resources, selected) {
+    const current = getMachineValue('', resources)
+    const keys = ['cpu', 'memory']
+    if (selected?.machine !== 'custom') keys.push('cpuLimit', 'memoryLimit')
+    return keys.every((key) => current[key] === selected?.[key])
+  }
+
   function getMachines(type) {
     const presets = storeGet('/kubedbuiPresets') || {}
     const dbDetails = getValue(discriminator, '/dbDetails')
     // const limits = dbDetails?.spec?.podTemplate?.spec?.resources?.limits || {}
-    const limits = getLimits(type)
+    const resources = getCurrentResources(type)
 
     const avlMachines = presets.admin?.machineProfiles?.available || []
     let arr = []
     if (avlMachines.length) {
       arr = avlMachines.map((machine) => {
         if (machine === 'custom')
-          return { text: machine, value: { machine, cpu: limits.cpu, memory: limits.memory } }
+          return { text: machine, value: getMachineValue(machine, resources) }
         else {
           const machineData = machinesFromPreset.find((val) => val.id === machine)
           if (machineData) {
@@ -961,26 +983,16 @@ export const useFunc = (model, { akp } = {}) => {
                 memory: machineData.limits.memory,
               },
             }
-          } else
-            return { text: machine, value: { machine, cpu: limits.cpu, memory: limits.memory } }
+          } else return { text: machine, value: getMachineValue(machine, resources) }
         }
       })
     } else {
       arr = machineList
         .map((machine) => {
           if (machine === 'custom')
-            return { text: machine, value: { machine, cpu: limits.cpu, memory: limits.memory } }
-          const subtext = `CPU: ${machines[machine].resources.limits.cpu}, Memory: ${machines[machine].resources.limits.memory}`
-          const text = machine
-          return {
-            text,
-            subtext,
-            value: {
-              machine: text,
-              cpu: machines[machine].resources.limits.cpu,
-              memory: machines[machine].resources.limits.memory,
-            },
-          }
+            return { text: machine, value: getMachineValue(machine, resources) }
+          const value = getMachineValue(machine, machines[machine].resources)
+          return { text: machine, subtext: getMachineSubText(value), value }
         })
         .filter((val) => !!val)
     }
@@ -989,7 +1001,7 @@ export const useFunc = (model, { akp } = {}) => {
 
   function setMachine(type) {
     const dbDetails = getValue(discriminator, '/dbDetails')
-    let limits = getLimits(type)
+    const resources = getCurrentResources(type)
     const annotations = dbDetails?.metadata?.annotations || {}
     const instance = annotations['kubernetes.io/instance-type']
     let parsedInstance = {}
@@ -1009,7 +1021,7 @@ export const useFunc = (model, { akp } = {}) => {
         memory: machinePresets.limits.memory,
       }
     } else {
-      return { machine: 'custom', cpu: limits.cpu, memory: limits.memory }
+      return getMachineValue('custom', resources)
     }
   }
 
@@ -1757,38 +1769,33 @@ export const useFunc = (model, { akp } = {}) => {
   }
 
   function isMachineValid() {
-    const dbDetails = getValue(discriminator, '/dbDetails')
-    const container = dbDetails?.spec?.podTemplate?.spec?.containers || []
-    const limits = container[0]?.resources?.limits || {}
+    const resources = getCurrentResources('node')
 
     const selectedMachine = getValue(discriminator, '/machine-node') || {}
-    const selectedLimits = { cpu: selectedMachine?.cpu, memory: selectedMachine?.memory }
 
-    if (JSON.stringify(limits) === JSON.stringify(selectedLimits)) {
+    if (isCurrentMachine(resources, selectedMachine)) {
       return 'Resource limits are same as current machine configuration. Please select different resources or machine preset.'
     }
     return false
   }
 
-  function getLimits(type) {
+  function getCurrentResources(type) {
     const dbDetails = getValue(discriminator, '/dbDetails')
-    let limits = {}
+    let resources = {}
     const containers = dbDetails?.spec?.podTemplate?.spec?.containers || []
     if (type === 'node') {
       const kind = dbDetails?.kind
       const resource = containers.filter((ele) => ele.name === kind?.toLowerCase())
-      limits = resource[0]?.resources?.requests || {}
+      resources = resource[0]?.resources || {}
     } else {
       // For aggregator and leaf
-      const topologyLimits =
-        dbDetails?.spec?.topology?.[type]?.podTemplate?.spec?.containers?.[0]?.resources
-          ?.requests || {}
-      if (topologyLimits) return topologyLimits
+      const topologyResources =
+        dbDetails?.spec?.topology?.[type]?.podTemplate?.spec?.containers?.[0]?.resources || {}
+      if (topologyResources) return topologyResources
     }
-    if (containers.length === 0)
-      limits = dbDetails?.spec?.podTemplate?.spec?.resources?.requests || {}
+    if (containers.length === 0) resources = dbDetails?.spec?.podTemplate?.spec?.resources || {}
 
-    return limits
+    return resources
   }
 
   function isValueExist(type, path) {
