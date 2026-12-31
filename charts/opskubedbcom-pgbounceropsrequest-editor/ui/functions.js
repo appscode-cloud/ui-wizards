@@ -307,7 +307,7 @@ const machineList = [
 
 let machinesFromPreset = []
 let secretArray = []
-const configSecretKeys = ['kubedb-user.ini']
+const configSecretKeys = ['pgbouncer.ini']
 
 export const useFunc = (model, { akp } = {}) => {
   const route = store.state?.route
