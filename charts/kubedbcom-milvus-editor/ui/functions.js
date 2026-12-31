@@ -34,97 +34,6 @@ export const useFunc = (model, { akp } = {}) => {
   setDiscriminatorValue('archiverEnabled', false)
   setDiscriminatorValue('hidePreviewFromWizard', undefined)
 
-  function initScheduleBackupForEdit() {
-    const { stashAppscodeComBackupConfiguration, isBluePrint } = getBackupConfigsAndAnnotations(
-      getValue,
-      model,
-    )
-
-    initRepositoryChoiseForEdit()
-
-    if (stashAppscodeComBackupConfiguration || isBluePrint) return 'yes'
-    else return 'no'
-  }
-
-  function onScheduleBackupChange() {
-    const scheduleBackup = getValue(discriminator, '/scheduleBackup')
-
-    if (scheduleBackup === 'no') {
-      // delete stashAppscodeComBackupConfiguration
-      commit('wizard/model$delete', '/resources/stashAppscodeComBackupConfiguration')
-      commit('wizard/model$delete', '/resources/stashAppscodeComRepository_repo')
-      // delete annotation from kubedbComMilvus annotation
-      deleteKubeDbComMilvusAnnotation(getValue, model, commit)
-    } else {
-      const { isBluePrint } = getBackupConfigsAndAnnotations(getValue, model)
-
-      // create stashAppscodeComBackupConfiguration and initialize it if not exists
-
-      const dbName = getValue(model, '/metadata/release/name')
-
-      if (
-        !valueExists(model, getValue, '/resources/stashAppscodeComBackupConfiguration') &&
-        !isBluePrint
-      ) {
-        commit('wizard/model$update', {
-          path: '/resources/stashAppscodeComBackupConfiguration',
-          value: stashAppscodeComBackupConfiguration,
-        })
-        commit('wizard/model$update', {
-          path: '/resources/stashAppscodeComBackupConfiguration/spec/target/ref/name',
-          value: dbName,
-          force: true,
-        })
-      }
-    }
-  }
-
-  function valueExists(value, getValue, path) {
-    const val = getValue(value, path)
-    if (val) return true
-    else return false
-  }
-
-  function getBackupConfigsAndAnnotations(getValue, model) {
-    const stashAppscodeComBackupConfiguration = getValue(
-      model,
-      '/resources/stashAppscodeComBackupConfiguration',
-    )
-    const kubedbComMilvusAnnotations =
-      getValue(model, '/resources/kubedbComMilvus/metadata/annotations') || {}
-
-    const isBluePrint = Object.keys(kubedbComMilvusAnnotations).some(
-      (k) =>
-        k === 'stash.appscode.com/backup-blueprint' ||
-        k === 'stash.appscode.com/schedule' ||
-        k.startsWith('params.stash.appscode.com/'),
-    )
-
-    return {
-      stashAppscodeComBackupConfiguration,
-      isBluePrint,
-    }
-  }
-
-  function deleteKubeDbComMilvusAnnotation(getValue, model, commit) {
-    const annotations = getValue(model, '/resources/kubedbComMilvus/metadata/annotations') || {}
-    const filteredKeyList =
-      Object.keys(annotations).filter(
-        (k) =>
-          k !== 'stash.appscode.com/backup-blueprint' &&
-          k !== 'stash.appscode.com/schedule' &&
-          !k.startsWith('params.stash.appscode.com/'),
-      ) || []
-    const filteredAnnotations = {}
-    filteredKeyList.forEach((k) => {
-      filteredAnnotations[k] = annotations[k]
-    })
-    commit('wizard/model$update', {
-      path: '/resources/kubedbComMilvus/metadata/annotations',
-      value: filteredAnnotations,
-    })
-  }
-
   // backup form
   function showBackupForm() {
     const scheduleBackup = getValue(discriminator, '/scheduleBackup')
@@ -561,28 +470,11 @@ export const useFunc = (model, { akp } = {}) => {
     else return !!configName
   }
 
-  function showScheduleBackup() {
-    const operationQuery = storeGet('/route/params/actions') || ''
-    const isBackupOperation = operationQuery === 'edit-self-backupconfiguration' ? true : false
-    return !isBackupOperation
-  }
-
   function getDefaultSchedule(modelPath) {
     // watchDependency('discriminator#/config')
     const config = getValue(discriminator, '/config') // only for computed behaviour
     const session = getValue(model, modelPath)
     return session?.length ? session[0]?.scheduler.schedule : ''
-  }
-
-  function initRepositoryChoiseForEdit() {
-    const stashAppscodeComRepository_repo = getValue(
-      model,
-      '/resources/stashAppscodeComRepository_repo',
-    )
-    const repoInitialSelectionStatus = stashAppscodeComRepository_repo ? 'yes' : 'no'
-    setDiscriminatorValue('/repoInitialSelectionStatus', repoInitialSelectionStatus)
-
-    return repoInitialSelectionStatus
   }
 
   function onInputChangeSchedule(modelPath, discriminatorName) {
@@ -612,11 +504,6 @@ export const useFunc = (model, { akp } = {}) => {
     return !!found
   }
 
-  function isVariantAvailable() {
-    const variant = storeGet('/route/query/variant')
-    return !!variant
-  }
-
   async function getNamespaces() {
     const owner = storeGet('/route/params/user')
     const cluster = storeGet('/route/params/cluster')
@@ -637,145 +524,6 @@ export const useFunc = (model, { akp } = {}) => {
     })
   }
 
-  function getCreateNameSpaceUrl() {
-    const user = storeGet('/route/params/user')
-    const cluster = storeGet('/route/params/cluster')
-    const domain = storeGet('/domain') || ''
-    if (domain.includes('bb.test')) {
-      return `http://console.bb.test:5990/console/${user}/kubernetes/${cluster}/core/v1/namespaces/create`
-    } else {
-      const editedDomain = domain.replace('kubedb', 'console')
-      return `${editedDomain}/console/${user}/kubernetes/${cluster}/core/v1/namespaces/create`
-    }
-  }
-
-  async function getMilvusVersions() {
-    const owner = storeGet('/route/params/user')
-    const cluster = storeGet('/route/params/cluster')
-
-    try {
-      const resp = await akp.resources.list({
-        owner,
-        cluster,
-        group: 'catalog.kubedb.com',
-        version: 'v1alpha1',
-        resource: 'milvusversions',
-        filter: { items: { metadata: { name: null } } },
-      })
-      const resources = (resp && resp.items) || []
-      return resources.map((item) => {
-        const name = (item.metadata && item.metadata.name) || ''
-        return { text: name, value: name }
-      })
-    } catch (e) {
-      console.log(e)
-      return []
-    }
-  }
-
-  async function getStorageClassNames() {
-    const owner = storeGet('/route/params/user')
-    const cluster = storeGet('/route/params/cluster')
-
-    try {
-      const resp = await akp.resources.list({
-        owner,
-        cluster,
-        group: 'storage.k8s.io',
-        version: 'v1',
-        resource: 'storageclasses',
-        filter: { items: { metadata: { name: null } } },
-      })
-      const resources = (resp && resp.items) || []
-      return resources.map((item) => {
-        const name = (item.metadata && item.metadata.name) || ''
-        return { text: name, value: name }
-      })
-    } catch (e) {
-      console.log(e)
-      return []
-    }
-  }
-
-  async function getSecrets() {
-    const owner = storeGet('/route/params/user')
-    const cluster = storeGet('/route/params/cluster')
-    const namespace = getValue(model, '/metadata/release/namespace')
-    try {
-      const resp = await akp.resources.list({
-        owner,
-        cluster,
-        group: 'core',
-        version: 'v1',
-        resource: 'secrets',
-        namespace,
-        filter: { items: { metadata: { name: null }, type: null } },
-      })
-      const items = (resp && resp.items) || []
-      return items
-        .filter((item) => ['Opaque'].includes(item.type))
-        .map((item) => {
-          const name = (item.metadata && item.metadata.name) || ''
-          return { text: name, value: name }
-        })
-    } catch (e) {
-      console.log(e)
-      return []
-    }
-  }
-
-  async function getIssuerRefsName() {
-    const owner = storeGet('/route/params/user')
-    const cluster = storeGet('/route/params/cluster')
-    const kind = getValue(model, '/resources/kubedbComMilvus/spec/tls/issuerRef/kind')
-    const namespace = getValue(model, '/metadata/release/namespace')
-
-    if (kind === 'Issuer') {
-      return getIssuer({ resource: 'issuers', namespace })
-    } else if (kind === 'ClusterIssuer') {
-      return getIssuer({ resource: 'clusterissuers' })
-    } else {
-      return []
-    }
-
-    async function getIssuer(ref) {
-      try {
-        const resp = await akp.resources.list({
-          owner,
-          cluster,
-          group: 'cert-manager.io',
-          version: 'v1',
-          ...ref,
-        })
-        const resources = (resp && resp.items) || []
-        return resources.map((item) => {
-          const name = (item.metadata && item.metadata.name) || ''
-          return { text: name, value: name }
-        })
-      } catch (e) {
-        console.log(e)
-        return []
-      }
-    }
-  }
-
-  function setApiGroup() {
-    return 'cert-manager.io'
-  }
-
-  function getAliasOptions() {
-    return ['server', 'client', 'metrics-exporter']
-  }
-
-  function onNameChange() {
-    const dbName = getValue(model, '/metadata/release/name')
-    commit('wizard/model$update', {
-      path: '/resources/kubedbComMilvus/metadata/name',
-      value: dbName,
-      force: true,
-    })
-  }
-
   function onNamespaceChange() {
     const namespace = getValue(model, '/metadata/release/namespace')
     commit('wizard/model$update', {
@@ -785,92 +533,9 @@ export const useFunc = (model, { akp } = {}) => {
     })
   }
 
-  function onLabelChange() {
-    const labels = getValue(model, '/resources/kubedbComMilvus/metadata/labels')
-    commit('wizard/model$update', {
-      path: '/resources/kubedbComMilvus/metadata/labels',
-      value: labels,
-      force: true,
-    })
-  }
-
-  function disableLableChecker({ itemCtx }) {
-    const key = itemCtx?.key || ''
-    if (key.startsWith('app.kubernetes.io') || key.includes('helm')) return true
-    else return false
-  }
-
   function isEqualToModelPathValue(value, path) {
     const modelValue = getValue(model, path)
     return modelValue === value
-  }
-
-  function returnTrue() {
-    return true
-  }
-
-  function returnStringYes() {
-    return 'yes'
-  }
-
-  function getCreateAuthSecret() {
-    const secret = getValue(model, '/resources/kubedbComMilvus/spec/authSecret/name')
-    return !secret
-  }
-
-  function onCreateAuthSecretChange({ getValue, discriminator, commit }) {
-    const createAuthSecret = getValue(discriminator, '/createAuthSecret')
-    if (!createAuthSecret) {
-      commit('wizard/model$delete', '/resources/kubedbComMilvus/spec/authSecret')
-    }
-  }
-
-  function showExistingSecretSection() {
-    const createAuthSecret = getValue(discriminator, '/createAuthSecret')
-    return !createAuthSecret
-  }
-
-  function showPasswordSection() {
-    const createAuthSecret = getValue(discriminator, '/createAuthSecret')
-    return !!createAuthSecret
-  }
-
-  function setAuthSecretPassword() {
-    return ''
-  }
-
-  function onAuthSecretPasswordChange({ getValue, discriminator, commit, model }) {
-    const password = getValue(discriminator, '/password')
-    if (password) {
-      commit('wizard/model$update', {
-        path: '/resources/secret_auth/stringData/password',
-        value: password,
-        force: true,
-      })
-    }
-  }
-
-  function onTlsConfigureChange() {
-    const configureTLS = getValue(discriminator, '/configureTLS')
-    if (!configureTLS) {
-      commit('wizard/model$delete', '/resources/kubedbComMilvus/spec/tls')
-    }
-  }
-
-  function showTlsConfigureSection() {
-    const configureTLS = getValue(discriminator, '/configureTLS')
-    return !!configureTLS
-  }
-
-  function setStorageClass() {
-    const deletionPolicy = getValue(model, '/resources/kubedbComMilvus/spec/deletionPolicy')
-    if (deletionPolicy === 'WipeOut' || deletionPolicy === 'Delete') {
-      commit('wizard/model$update', {
-        path: '/resources/kubedbComMilvus/spec/storageType',
-        value: 'Durable',
-        force: true,
-      })
-    }
   }
 
   function onEnableMonitoringChange() {
@@ -880,11 +545,6 @@ export const useFunc = (model, { akp } = {}) => {
     } else {
       setServiceMonitorDefaults()
     }
-  }
-
-  function getServiceMonitorInterval() {
-    const path = '/resources/kubedbComMilvus/spec/monitor/prometheus/serviceMonitor/interval'
-    return getValue(model, path) || '30s'
   }
 
   // The operator only reconciles a ServiceMonitor when spec.monitor.prometheus.serviceMonitor
@@ -928,46 +588,6 @@ export const useFunc = (model, { akp } = {}) => {
   function showCustomizeExporterSection() {
     const customize = getValue(discriminator, '/customizeExporter')
     return !!customize
-  }
-
-  function onSetCustomConfigChange() {
-    const setCustomConfig = getValue(discriminator, '/setCustomConfig')
-    if (setCustomConfig !== 'yes') {
-      commit('wizard/model$delete', '/resources/kubedbComMilvus/spec/configuration')
-    }
-  }
-
-  function setConfigurationSource() {
-    return 'use-existing-config'
-  }
-
-  function onConfigurationSourceChange() {
-    const source = getValue(discriminator, '/configurationSource')
-    if (source === 'use-existing-config') {
-      commit('wizard/model$delete', '/resources/kubedbComMilvus/spec/configuration/inline')
-    } else {
-      commit('wizard/model$delete', '/resources/kubedbComMilvus/spec/configuration/secretName')
-    }
-  }
-
-  function setConfiguration() {
-    return ''
-  }
-
-  function onConfigurationChange() {
-    const config = getValue(discriminator, '/configuration')
-    if (config) {
-      commit('wizard/model$update', {
-        path: '/resources/kubedbComMilvus/spec/configuration/inline',
-        value: { 'milvus.yaml': config },
-        force: true,
-      })
-    }
-  }
-
-  function isEqualToDiscriminatorPath(value, path) {
-    const discriminatorValue = getValue(discriminator, path)
-    return discriminatorValue === value
   }
 
   function isValueExistInModel(path) {
@@ -1383,35 +1003,6 @@ export const useFunc = (model, { akp } = {}) => {
 
   // ── End Autoscaling ────────────────────────────────────────────────────────
 
-  function fetchJsons({ axios, itemCtx }) {
-    let ui = {}
-    let language = {}
-    let functions = {}
-    const { name, sourceRef, version, packageviewUrlPrefix } = itemCtx.chart
-
-    try {
-      ui = axios.get(
-        `${packageviewUrlPrefix}/create-ui.yaml?name=${name}&sourceApiGroup=${sourceRef.apiGroup}&sourceKind=${sourceRef.kind}&sourceNamespace=${sourceRef.namespace}&sourceName=${sourceRef.name}&version=${version}&format=json`,
-      )
-      language = axios.get(
-        `${packageviewUrlPrefix}/language.yaml?name=${name}&sourceApiGroup=${sourceRef.apiGroup}&sourceKind=${sourceRef.kind}&sourceNamespace=${sourceRef.namespace}&sourceName=${sourceRef.name}&version=${version}&format=json`,
-      )
-      const functionString = axios.get(
-        `${packageviewUrlPrefix}/functions.js?name=${name}&sourceApiGroup=${sourceRef.apiGroup}&sourceKind=${sourceRef.kind}&sourceNamespace=${sourceRef.namespace}&sourceName=${sourceRef.name}&version=${version}`,
-      )
-      const evalFunc = new Function(functionString.data || '')
-      functions = evalFunc()
-    } catch (e) {
-      console.log(e)
-    }
-
-    return {
-      ui: ui.data || {},
-      language: language.data || {},
-      functions,
-    }
-  }
-
   function isBindingAlreadyOn() {
     const value = getValue(model, '/resources')
     const keys = Object.keys(value)
@@ -1452,8 +1043,6 @@ export const useFunc = (model, { akp } = {}) => {
   }
 
   return {
-    initScheduleBackupForEdit,
-    onScheduleBackupChange,
     showBackupForm,
     initBackupData,
     isBackupDataLoadedTrue,
@@ -1472,54 +1061,23 @@ export const useFunc = (model, { akp } = {}) => {
     showPause,
     showConfigList,
     showSchedule,
-    showScheduleBackup,
     getDefaultSchedule,
     onInputChangeSchedule,
     setPausedValue,
 
     returnFalse,
-    returnTrue,
-    returnStringYes,
     isRancherManaged,
-    isVariantAvailable,
     getNamespaces,
-    getCreateNameSpaceUrl,
-    getMilvusVersions,
-    getStorageClassNames,
-    getSecrets,
-    getIssuerRefsName,
-    setApiGroup,
-    getAliasOptions,
-    onNameChange,
     onNamespaceChange,
-    onLabelChange,
-    disableLableChecker,
     isEqualToModelPathValue,
-    isEqualToDiscriminatorPath,
     isValueExistInModel,
     getOpsRequestUrl,
     initMonitoring,
-    getServiceMonitorInterval,
-    getCreateAuthSecret,
-    onCreateAuthSecretChange,
-    showExistingSecretSection,
-    showPasswordSection,
-    setAuthSecretPassword,
-    onAuthSecretPasswordChange,
-    onTlsConfigureChange,
-    showTlsConfigureSection,
-    setStorageClass,
     onEnableMonitoringChange,
     showMonitoringSection,
     onAgentChange,
     onCustomizeExporterChange,
     showCustomizeExporterSection,
-    onSetCustomConfigChange,
-    setConfigurationSource,
-    onConfigurationSourceChange,
-    setConfiguration,
-    onConfigurationChange,
-    fetchJsons,
     // Autoscaling
     isKubedb,
     isConsole,

@@ -218,12 +218,6 @@ export const useFunc = (model, { akp } = {}) => {
    * @param {string} path - The path to check
    * @returns {boolean} True if value exists, false otherwise
    */
-  function valueExists(value, getValue, path) {
-    const val = getValue(value, path)
-    if (val) return true
-    else return false
-  }
-
   /**
    * Clears the spec model for a specific resource path
    * @param {Object} commit - Vuex commit function
@@ -302,112 +296,6 @@ export const useFunc = (model, { akp } = {}) => {
     },
   }
 
-  function getBackupConfigsAndAnnotations(getValue, model) {
-    const stashAppscodeComBackupConfiguration = getValue(
-      model,
-      '/resources/stashAppscodeComBackupConfiguration',
-    )
-
-    const coreKubestashComBackupConfiguration = getValue(
-      model,
-      '/resources/coreKubestashComBackupConfiguration',
-    )
-    const kubeStashTarget = coreKubestashComBackupConfiguration?.spec?.target
-
-    const druid = getValue(model, '/resources/kubedbComDruid')
-    const druidKind = druid?.apiVersion?.split('/')?.at(0)
-
-    let isKubeStash = false
-    if (
-      druid?.kind === kubeStashTarget?.kind &&
-      druid?.metadata?.name === kubeStashTarget?.name &&
-      druid?.metadata?.namespace === kubeStashTarget?.namespace &&
-      druidKind === kubeStashTarget?.apiGroup
-    ) {
-      isKubeStash = true
-    }
-
-    const kubedbComDruidAnnotations =
-      getValue(model, '/resources/kubedbComDruid/metadata/annotations') || {}
-
-    const isBluePrint = Object.keys(kubedbComDruidAnnotations).some(
-      (k) =>
-        k === 'stash.appscode.com/backup-blueprint' ||
-        k === 'stash.appscode.com/schedule' ||
-        k.startsWith('params.stash.appscode.com/'),
-    )
-
-    return {
-      stashAppscodeComBackupConfiguration,
-      isBluePrint,
-      isKubeStash,
-    }
-  }
-
-  function deleteKubeDbComDruidAnnotation(getValue, model, commit) {
-    const annotations = getValue(model, '/resources/kubedbComDruid/metadata/annotations') || {}
-    const filteredKeyList =
-      Object.keys(annotations).filter(
-        (k) =>
-          k !== 'stash.appscode.com/backup-blueprint' &&
-          k !== 'stash.appscode.com/schedule' &&
-          !k.startsWith('params.stash.appscode.com/'),
-      ) || []
-    const filteredAnnotations = {}
-    filteredKeyList.forEach((k) => {
-      filteredAnnotations[k] = annotations[k]
-    })
-    commit('wizard/model$update', {
-      path: '/resources/kubedbComDruid/metadata/annotations',
-      value: filteredAnnotations,
-    })
-  }
-
-  function initScheduleBackupForEdit() {
-    const { stashAppscodeComBackupConfiguration, isBluePrint } = getBackupConfigsAndAnnotations(
-      getValue,
-      model,
-    )
-
-    initRepositoryChoiseForEdit()
-
-    if (stashAppscodeComBackupConfiguration || isBluePrint) return 'yes'
-    else return 'no'
-  }
-
-  function onScheduleBackupChange() {
-    const scheduleBackup = getValue(discriminator, '/scheduleBackup')
-
-    if (scheduleBackup === 'no') {
-      // delete stashAppscodeComBackupConfiguration
-      commit('wizard/model$delete', '/resources/stashAppscodeComBackupConfiguration')
-      commit('wizard/model$delete', '/resources/stashAppscodeComRepository_repo')
-      // delete annotation from KubeDBComDruid annotation
-      deleteKubeDbComDruidAnnotation(getValue, model, commit)
-    } else {
-      const { isBluePrint } = getBackupConfigsAndAnnotations(getValue, model)
-
-      // create stashAppscodeComBackupConfiguration and initialize it if not exists
-
-      const dbName = getValue(model, '/metadata/release/name')
-
-      if (
-        !valueExists(model, getValue, '/resources/stashAppscodeComBackupConfiguration') &&
-        !isBluePrint
-      ) {
-        commit('wizard/model$update', {
-          path: '/resources/stashAppscodeComBackupConfiguration',
-          value: stashAppscodeComBackupConfiguration,
-        })
-        commit('wizard/model$update', {
-          path: '/resources/stashAppscodeComBackupConfiguration/spec/target/ref/name',
-          value: dbName,
-          force: true,
-        })
-      }
-    }
-  }
-
   // backup form
   function showBackupForm() {
     const scheduleBackup = getValue(discriminator, '/scheduleBackup')
@@ -416,26 +304,9 @@ export const useFunc = (model, { akp } = {}) => {
     else return false
   }
 
-  function showScheduleBackup() {
-    const operationQuery = storeGet('/route/params/actions') || ''
-    const isBackupOperation = operationQuery === 'edit-self-backupconfiguration' ? true : false
-    return !isBackupOperation
-  }
-
   // backup configuration form
   // restore session repository
   // backup config repository
-  function initRepositoryChoiseForEdit() {
-    const stashAppscodeComRepository_repo = getValue(
-      model,
-      '/resources/stashAppscodeComRepository_repo',
-    )
-    const repoInitialSelectionStatus = stashAppscodeComRepository_repo ? 'yes' : 'no'
-    setDiscriminatorValue('/repoInitialSelectionStatus', repoInitialSelectionStatus)
-
-    return repoInitialSelectionStatus
-  }
-
   // KubeStash Backup Functions
   let initialModel = {}
   let isBackupOn = false
@@ -1647,19 +1518,12 @@ export const useFunc = (model, { akp } = {}) => {
 
     // Helper Functions
     objectCopy,
-    valueExists,
     isRancherManaged,
     isKubedb,
     getNamespaces,
 
     // Backup & Restore Functions
-    getBackupConfigsAndAnnotations,
-    deleteKubeDbComDruidAnnotation,
-    initScheduleBackupForEdit,
-    onScheduleBackupChange,
     showBackupForm,
-    showScheduleBackup,
-    initRepositoryChoiseForEdit,
     setPausedValue,
 
     // KubeStash Backup Functions

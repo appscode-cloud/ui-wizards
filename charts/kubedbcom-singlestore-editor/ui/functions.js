@@ -39,120 +39,6 @@ export const useFunc = (model, { akp } = {}) => {
   setDiscriminatorValue('/allowedMachine-node-min', '')
   setDiscriminatorValue('/allowedMachine-node-max', '')
 
-  function initScheduleBackupForEdit() {
-    const { stashAppscodeComBackupConfiguration, isBluePrint } = getBackupConfigsAndAnnotations(
-      getValue,
-      model,
-    )
-
-    initRepositoryChoiseForEdit()
-
-    if (stashAppscodeComBackupConfiguration || isBluePrint) return 'yes'
-    else return 'no'
-  }
-
-  function onScheduleBackupChange() {
-    const scheduleBackup = getValue(discriminator, '/scheduleBackup')
-
-    if (scheduleBackup === 'no') {
-      // delete stashAppscodeComBackupConfiguration
-      commit('wizard/model$delete', '/resources/stashAppscodeComBackupConfiguration')
-      commit('wizard/model$delete', '/resources/stashAppscodeComRepository_repo')
-      // delete annotation from kubedbComSinglestore annotation
-      deleteKubeDbComSinglestoreDbAnnotation(getValue, model, commit)
-    } else {
-      const { isBluePrint } = getBackupConfigsAndAnnotations(getValue, model)
-
-      // create stashAppscodeComBackupConfiguration and initialize it if not exists
-
-      const dbName = getValue(model, '/metadata/release/name')
-
-      if (
-        !valueExists(model, getValue, '/resources/stashAppscodeComBackupConfiguration') &&
-        !isBluePrint
-      ) {
-        commit('wizard/model$update', {
-          path: '/resources/stashAppscodeComBackupConfiguration',
-          value: stashAppscodeComBackupConfiguration,
-        })
-        commit('wizard/model$update', {
-          path: '/resources/stashAppscodeComBackupConfiguration/spec/target/ref/name',
-          value: dbName,
-          force: true,
-        })
-      }
-    }
-  }
-
-  function valueExists(value, getValue, path) {
-    const val = getValue(value, path)
-    if (val) return true
-    else return false
-  }
-
-  function getBackupConfigsAndAnnotations(getValue, model) {
-    const stashAppscodeComBackupConfiguration = getValue(
-      model,
-      '/resources/stashAppscodeComBackupConfiguration',
-    )
-
-    const coreKubestashComBackupConfiguration = getValue(
-      model,
-      '/resources/coreKubestashComBackupConfiguration',
-    )
-    const kubeStashTarget = coreKubestashComBackupConfiguration?.spec?.target
-
-    const singlestoreDb = getValue(model, '/resources/kubedbComSinglestore')
-    const singlestoreApiGroup = singlestoreDb?.apiVersion?.split('/')?.at(0)
-
-    let isKubeStash = false
-    if (
-      kubeStashTarget &&
-      singlestoreDb?.kind === kubeStashTarget?.kind &&
-      singlestoreDb?.metadata?.name === kubeStashTarget?.name &&
-      singlestoreDb?.metadata?.namespace === kubeStashTarget?.namespace &&
-      singlestoreApiGroup === kubeStashTarget?.apiGroup
-    ) {
-      isKubeStash = true
-    }
-
-    const kubedbComSinglestoreAnnotations =
-      getValue(model, '/resources/kubedbComSinglestore/metadata/annotations') || {}
-
-    const isBluePrint = Object.keys(kubedbComSinglestoreAnnotations).some(
-      (k) =>
-        k === 'stash.appscode.com/backup-blueprint' ||
-        k === 'stash.appscode.com/schedule' ||
-        k.startsWith('params.stash.appscode.com/'),
-    )
-
-    return {
-      stashAppscodeComBackupConfiguration,
-      isBluePrint,
-      isKubeStash,
-    }
-  }
-
-  function deleteKubeDbComSinglestoreDbAnnotation(getValue, model, commit) {
-    const annotations =
-      getValue(model, '/resources/kubedbComSinglestore/metadata/annotations') || {}
-    const filteredKeyList =
-      Object.keys(annotations).filter(
-        (k) =>
-          k !== 'stash.appscode.com/backup-blueprint' &&
-          k !== 'stash.appscode.com/schedule' &&
-          !k.startsWith('params.stash.appscode.com/'),
-      ) || []
-    const filteredAnnotations = {}
-    filteredKeyList.forEach((k) => {
-      filteredAnnotations[k] = annotations[k]
-    })
-    commit('wizard/model$update', {
-      path: '/resources/kubedbComSinglestore/metadata/annotations',
-      value: filteredAnnotations,
-    })
-  }
-
   // backup form
   function showBackupForm() {
     const scheduleBackup = getValue(discriminator, '/scheduleBackup')
@@ -590,28 +476,11 @@ export const useFunc = (model, { akp } = {}) => {
     else return !!configName
   }
 
-  function showScheduleBackup() {
-    const operationQuery = storeGet('/route/params/actions') || ''
-    const isBackupOperation = operationQuery === 'edit-self-backupconfiguration' ? true : false
-    return !isBackupOperation
-  }
-
   function getDefaultSchedule(modelPath) {
     // watchDependency('discriminator#/config')
     const config = getValue(discriminator, '/config') // only for computed behaviour
     const session = getValue(model, modelPath)
     return session?.length ? session[0]?.scheduler.schedule : ''
-  }
-
-  function initRepositoryChoiseForEdit() {
-    const stashAppscodeComRepository_repo = getValue(
-      model,
-      '/resources/stashAppscodeComRepository_repo',
-    )
-    const repoInitialSelectionStatus = stashAppscodeComRepository_repo ? 'yes' : 'no'
-    setDiscriminatorValue('/repoInitialSelectionStatus', repoInitialSelectionStatus)
-
-    return repoInitialSelectionStatus
   }
 
   function onInputChangeSchedule(modelPath, discriminatorName) {
@@ -1642,8 +1511,6 @@ export const useFunc = (model, { akp } = {}) => {
   }
 
   return {
-    initScheduleBackupForEdit,
-    onScheduleBackupChange,
     showBackupForm,
     initBackupData,
     isBackupDataLoadedTrue,
@@ -1662,7 +1529,6 @@ export const useFunc = (model, { akp } = {}) => {
     showPause,
     showConfigList,
     showSchedule,
-    showScheduleBackup,
     getDefaultSchedule,
     onInputChangeSchedule,
     setPausedValue,

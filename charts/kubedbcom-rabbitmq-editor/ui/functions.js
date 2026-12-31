@@ -221,19 +221,6 @@ export const useFunc = (model, { akp } = {}) => {
       return `${domain}/console/${owner}/kubernetes/${cluster}/ops.kubedb.com/v1alpha1/rabbitmqopsrequests/create?name=${dbname}&namespace=${namespace}&group=${group}&version=${version}&resource=${resource}&kind=${kind}&page=operations&requestType=${requestType}`
   }
 
-  function onNamespaceChange() {
-    const namespace = getValue(
-      model,
-      '/resources/autoscalingKubedbComRabbitMQAutoscaler/metadata/namespace',
-    )
-    if (!namespace) {
-      commit(
-        'wizard/model$delete',
-        '/resources/autoscalingKubedbComRabbitMQAutoscaler/spec/databaseRef/name',
-      )
-    }
-  }
-
   function setValueFrom() {
     if (isConfigMapTypeValueFrom()) {
       return 'configMap'
